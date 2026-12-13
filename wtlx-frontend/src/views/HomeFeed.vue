@@ -18,16 +18,16 @@
     <!-- 推荐页 -->
     <div v-if="activeTab === 'recommend'">
       <!-- 今日精选：热门游记首条做视觉锚点，替代 4 张自动轮播 banner -->
-      <div v-if="featuredBlog" class="featured" @click="toBlogDetail(featuredBlog)">
+      <div v-if="featuredTravelogue" class="featured" @click="toTravelogueDetail(featuredTravelogue)">
         <div class="featured__cover">
-          <img :src="featuredBlog.img" :alt="featuredBlog.title" class="featured__img">
+          <img :src="featuredTravelogue.img" :alt="featuredTravelogue.title" class="featured__img">
           <span class="featured__badge">今日精选</span>
         </div>
         <div class="featured__body">
-          <div class="featured__title">{{ featuredBlog.title }}</div>
+          <div class="featured__title">{{ featuredTravelogue.title }}</div>
           <div class="featured__meta">
-            <img :src="featuredBlog.icon || '/imgs/icons/default-icon.jpg'" alt="" class="featured__avatar">
-            <span>{{ featuredBlog.name }}</span>
+            <img :src="featuredTravelogue.icon || '/imgs/icons/default-icon.jpg'" alt="" class="featured__avatar">
+            <span>{{ featuredTravelogue.name }}</span>
           </div>
         </div>
       </div>
@@ -45,7 +45,7 @@
           <i class="section-icon"></i>
           <span>为你推荐</span>
         </div>
-        <div class="section-more" @click="router.push('/blogs')">
+        <div class="section-more" @click="router.push('/travelogues')">
           查看更多
           <el-icon><ArrowRight /></el-icon>
         </div>
@@ -53,48 +53,48 @@
 
       <div class="section-content">
         <div class="top-list-container">
-          <div class="recommendation-card" v-for="blog in feedBlogs" :key="blog.id" @click="toBlogDetail(blog)">
-            <img :src="blog.img" :alt="blog.title" :title="blog.title" class="card-image">
-            <div class="blog-info">
-              <div class="blog-title">{{ blog.title }}</div>
-              <div class="blog-author">
-                <img :src="blog.icon || '/imgs/icons/default-icon.jpg'" :alt="blog.name" :title="blog.name" class="author-avatar">
-                <span>{{ blog.name }}</span>
+          <div class="recommendation-card" v-for="travelogue in feedTravelogues" :key="travelogue.id" @click="toTravelogueDetail(travelogue)">
+            <img :src="travelogue.img" :alt="travelogue.title" :title="travelogue.title" class="card-image">
+            <div class="travelogue-info">
+              <div class="travelogue-title">{{ travelogue.title }}</div>
+              <div class="travelogue-author">
+                <img :src="travelogue.icon || '/imgs/icons/default-icon.jpg'" :alt="travelogue.name" :title="travelogue.name" class="author-avatar">
+                <span>{{ travelogue.name }}</span>
               </div>
             </div>
           </div>
         </div>
         <!-- 加载/到底提示 -->
-        <div class="blog-load-status">
-          <span v-if="blogLoading">加载中...</span>
-          <span v-else-if="blogNoMore" class="no-more">— 到底啦，没有更多攻略了 —</span>
+        <div class="travelogue-load-status">
+          <span v-if="travelogueLoading">加载中...</span>
+          <span v-else-if="!travelogueHasMore" class="no-more">— 到底啦，没有更多游记了 —</span>
         </div>
       </div>
     </div>
 
     <!-- 关注页 -->
     <div v-if="activeTab === 'follow'" class="follow-container">
-      <div class="empty-state" v-if="!followedBlogs || followedBlogs.length === 0">
+      <div class="empty-state" v-if="!followedTravelogues || followedTravelogues.length === 0">
         <el-icon style="font-size: 48px; color: #ccc;"><User /></el-icon>
         <p>您还没有关注任何人</p>
         <el-button type="primary" size="small" @click="switchTab('recommend')">去发现更多内容</el-button>
       </div>
-      <div v-else class="followed-blogs">
-        <div class="blog-card" v-for="blog in followedBlogs" :key="blog.id" @click="toBlogDetail(blog)">
-          <div class="blog-header">
-            <img :src="blog.userIcon || '/imgs/icons/default-icon.jpg'" :alt="blog.userName" class="user-avatar">
-            <span class="user-name">{{ blog.userName }}</span>
+      <div v-else class="followed-travelogues">
+        <div class="travelogue-card" v-for="travelogue in followedTravelogues" :key="travelogue.id" @click="toTravelogueDetail(travelogue)">
+          <div class="travelogue-header">
+            <img :src="travelogue.userIcon || '/imgs/icons/default-icon.jpg'" :alt="travelogue.userName" class="user-avatar">
+            <span class="user-name">{{ travelogue.userName }}</span>
           </div>
-          <div class="blog-content">
-            <img :src="blog.coverImage" :alt="blog.title" class="blog-image">
-            <h3 class="blog-title">{{ blog.title }}</h3>
-            <p class="blog-description">{{ blog.description }}</p>
+          <div class="travelogue-content">
+            <img :src="travelogue.coverImage" :alt="travelogue.title" class="travelogue-image">
+            <h3 class="travelogue-title">{{ travelogue.title }}</h3>
+            <p class="travelogue-description">{{ travelogue.description }}</p>
           </div>
-          <div class="blog-footer">
-            <span class="blog-time">{{ blog.createTime }}</span>
-            <div class="blog-stats">
-              <span class="like-count"><el-icon><Pointer /></el-icon> {{ blog.likeCount }}</span>
-              <span class="comment-count"><el-icon><ChatDotRound /></el-icon> {{ blog.commentCount }}</span>
+          <div class="travelogue-footer">
+            <span class="travelogue-time">{{ travelogue.createTime }}</span>
+            <div class="travelogue-stats">
+              <span class="like-count"><el-icon><Pointer /></el-icon> {{ travelogue.likeCount }}</span>
+              <span class="comment-count"><el-icon><ChatDotRound /></el-icon> {{ travelogue.commentCount }}</span>
             </div>
           </div>
         </div>
@@ -106,12 +106,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import FootBar from '../components/FootBar.vue'
 import request from '../api/request'
-import { toPlainSummary } from '../utils/blogContent'
+import { useTravelogueFeed } from '../composables/useTravelogueFeed'
+import { toPlainSummary } from '../utils/travelogueContent'
 
 const router = useRouter()
 
@@ -120,26 +121,17 @@ const QUICK_ENTRIES = [
   { label: 'AI 规划', icon: '/imgs/types/人工智能机器人.png', path: '/ai-assistant' },
   { label: '找攻略', icon: '/imgs/types/找攻略.png', path: '/guides' },
   { label: '我的计划', icon: '/imgs/types/旅行清单.png', path: '/travel-plan-list' },
-  { label: '看游记', icon: '/imgs/types/看游记.png', path: '/blogs' }
+  { label: '看游记', icon: '/imgs/types/看游记.png', path: '/travelogues' }
 ]
 
-// 原 created() 中一次性加载
-onMounted(() => {
-  loadBlogsCursor()
-  window.addEventListener('scroll', onWindowScroll)
-})
-
-const blogs = ref([])
-// 首条热门游记作为「今日精选」大图，其余进入双列信息流，避免重复展示
-const featuredBlog = computed(() => blogs.value[0] || null)
-const feedBlogs = computed(() => blogs.value.slice(1))
-// 达人攻略分页：cursor 由后端下发，前端只透传，不需要理解批次边界
-const feedCursor = ref(null)
-const blogHasMore = ref(true)
-const blogLoading = ref(false)
-const blogNoMore = ref(false)
 const activeTab = ref('recommend')
-const followedBlogs = ref([])
+const { travelogues, travelogueHasMore, travelogueLoading } = useTravelogueFeed(
+  () => activeTab.value === 'recommend'
+)
+// 首条推荐游记作为「今日精选」大图，其余进入双列信息流，避免重复展示
+const featuredTravelogue = computed(() => travelogues.value[0] || null)
+const feedTravelogues = computed(() => travelogues.value.slice(1))
+const followedTravelogues = ref([])
 
 function toPublishSelect() {
   router.push('/publish-select')
@@ -148,54 +140,16 @@ function toPublishSelect() {
 function switchTab(tab) {
   activeTab.value = tab
   if (tab === 'follow') {
-    loadFollowedBlogs()
+    loadFollowedTravelogues()
   }
 }
 
-function toBlogDetail(b) {
-  router.push('/blog-detail?id=' + b.id)
+function toTravelogueDetail(b) {
+  router.push('/travelogue-detail?id=' + b.id)
 }
 
-function loadBlogsCursor() {
-  if (blogLoading.value || !blogHasMore.value) return
-  blogLoading.value = true
-  request.get('/blog/hot/cursor', {
-    params: {
-      cursor: feedCursor.value,
-      pageSize: 10
-    }
-  })
-    .then(res => {
-      const data = res.data
-      const list = data.list || []
-      list.forEach(b => b.img = (b.images || '').split(',')[0])
-      blogs.value = blogs.value.concat(list)
-      feedCursor.value = data.cursor
-      blogHasMore.value = data.hasMore
-      if (!data.hasMore) blogNoMore.value = true
-    })
-    .catch(err => {
-      console.error('加载攻略失败:', err)
-      ElMessage.error('加载攻略失败')
-    })
-    .finally(() => {
-      blogLoading.value = false
-    })
-}
-
-// 窗口滚动触底：距底部不足 300px 时加载下一页
-function onWindowScroll() {
-  if (activeTab.value !== 'recommend') return
-  const scrollTop = document.documentElement.scrollTop || document.body.scrollTop
-  const clientHeight = document.documentElement.clientHeight
-  const scrollHeight = document.documentElement.scrollHeight
-  if (scrollTop + clientHeight >= scrollHeight - 300) {
-    loadBlogsCursor()
-  }
-}
-
-function loadFollowedBlogs() {
-  request.get('/blog/of/follow', {
+function loadFollowedTravelogues() {
+  request.get('/travelogue/of/follow', {
     params: {
       offset: 0,
       lastId: new Date().getTime()
@@ -204,25 +158,25 @@ function loadFollowedBlogs() {
     .then(res => {
       const data = res.data
       if (!data || !data.list) {
-        followedBlogs.value = []
+        followedTravelogues.value = []
         return
       }
-      followedBlogs.value = data.list.map(blog => ({
-        id: blog.id,
-        userIcon: blog.icon,
-        userName: blog.name,
-        coverImage: blog.images.split(',')[0],
-        title: blog.title,
+      followedTravelogues.value = data.list.map(travelogue => ({
+        id: travelogue.id,
+        userIcon: travelogue.icon,
+        userName: travelogue.name,
+        coverImage: travelogue.images.split(',')[0],
+        title: travelogue.title,
         // 卡片摘要只取纯文本：历史数据正文带 <br>，直接插值会把标签当文字露出来
-        description: toPlainSummary(blog.content),
-        createTime: formatTime(blog.createTime),
-        likeCount: blog.liked,
-        commentCount: blog.comments
+        description: toPlainSummary(travelogue.content),
+        createTime: formatTime(travelogue.createTime),
+        likeCount: travelogue.liked,
+        commentCount: travelogue.comments
       }))
     })
     .catch(err => {
-      console.error('加载关注用户博客失败:', err)
-      ElMessage.error('加载关注用户博客失败')
+      console.error('加载关注动态失败:', err)
+      ElMessage.error('加载关注动态失败')
     })
 }
 
@@ -236,10 +190,6 @@ function formatTime(timestamp) {
   if (diff < 2592000000) return Math.floor(diff / 86400000) + '天前'
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
-
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onWindowScroll)
-})
 </script>
 
 <style scoped>
@@ -457,10 +407,10 @@ onBeforeUnmount(() => {
   object-fit: cover;
   display: block;
 }
-.blog-info {
+.travelogue-info {
   padding: 10px;
 }
-.blog-title {
+.travelogue-title {
   font-size: 14px;
   color: #333;
   margin-bottom: 8px;
@@ -469,7 +419,7 @@ onBeforeUnmount(() => {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.blog-author {
+.travelogue-author {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -479,11 +429,11 @@ onBeforeUnmount(() => {
   height: 20px;
   border-radius: 50%;
 }
-.blog-author span {
+.travelogue-author span {
   font-size: 12px;
   color: #666;
 }
-.blog-load-status {
+.travelogue-load-status {
   text-align: center;
   padding: 14px 0 60px;
   font-size: 13px;
@@ -507,17 +457,17 @@ onBeforeUnmount(() => {
   color: #909399;
   margin-bottom: 16px;
 }
-.followed-blogs {
+.followed-travelogues {
   padding: 8px;
 }
-.blog-card {
+.travelogue-card {
   background: #fff;
   border-radius: 12px;
   margin-bottom: 16px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
   overflow: hidden;
 }
-.blog-header {
+.travelogue-header {
   display: flex;
   align-items: center;
   padding: 12px;
@@ -534,17 +484,17 @@ onBeforeUnmount(() => {
   font-weight: 500;
   color: #333;
 }
-.blog-content {
+.travelogue-content {
   padding: 12px;
 }
-.blog-image {
+.travelogue-image {
   width: 100%;
   height: 200px;
   object-fit: cover;
   border-radius: 8px;
   margin-bottom: 12px;
 }
-.blog-description {
+.travelogue-description {
   font-size: 14px;
   color: #666;
   line-height: 1.5;
@@ -554,18 +504,18 @@ onBeforeUnmount(() => {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.blog-footer {
+.travelogue-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 12px;
   border-top: 1px solid #f5f5f5;
 }
-.blog-time {
+.travelogue-time {
   font-size: 12px;
   color: #999;
 }
-.blog-stats {
+.travelogue-stats {
   display: flex;
   align-items: center;
   gap: 16px;

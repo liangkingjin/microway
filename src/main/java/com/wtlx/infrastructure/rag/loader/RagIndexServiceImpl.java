@@ -4,10 +4,10 @@ import com.wtlx.infrastructure.rag.config.RagProperties;
 import com.wtlx.infrastructure.rag.splitter.ChineseTextSplitter;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.wtlx.infrastructure.rag.RagDocType;
-import com.wtlx.domain.entity.Blog;
+import com.wtlx.domain.entity.Travelogue;
 import com.wtlx.domain.entity.Guides;
 import com.wtlx.domain.entity.RagSourceIndex;
-import com.wtlx.mapper.BlogMapper;
+import com.wtlx.mapper.TravelogueMapper;
 import com.wtlx.mapper.GuidesMapper;
 import com.wtlx.mapper.RagSourceIndexMapper;
 import jakarta.annotation.PostConstruct;
@@ -41,7 +41,7 @@ public class RagIndexServiceImpl implements RagIndexService {
     private RagProperties ragProperties;
 
     @Resource
-    private BlogMapper blogMapper;
+    private TravelogueMapper travelogueMapper;
 
     @Resource
     private GuidesMapper guidesMapper;
@@ -69,13 +69,13 @@ public class RagIndexServiceImpl implements RagIndexService {
         List<Document> documents;
         String hash;
         try {
-            if (RagDocType.BLOG.equals(docType)) {
-                Blog blog = blogMapper.selectById(sourceId);
-                if (blog == null) {
+            if (RagDocType.TRAVELOGUE.equals(docType)) {
+                Travelogue travelogue = travelogueMapper.selectById(sourceId);
+                if (travelogue == null) {
                     remove(docType, sourceId);
                     return RagIndexResult.of(RagIndexResult.Status.NOT_FOUND);
                 }
-                documents = documentFactory.fromBlog(blog);
+                documents = documentFactory.fromTravelogue(travelogue);
                 hash = hashOf(documents);
             } else if (RagDocType.GUIDE.equals(docType)) {
                 Guides guide = guidesMapper.selectById(sourceId.intValue());

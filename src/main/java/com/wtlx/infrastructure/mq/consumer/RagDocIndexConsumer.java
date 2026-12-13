@@ -71,6 +71,6 @@ public class RagDocIndexConsumer {
      * 校验来源类型是否合法
      */
     private boolean supported(String docType) {
-        return RagDocType.BLOG.equals(docType) || RagDocType.GUIDE.equals(docType);
+        return RagDocType.TRAVELOGUE.equals(docType) || RagDocType.GUIDE.equals(docType);
     }
 }

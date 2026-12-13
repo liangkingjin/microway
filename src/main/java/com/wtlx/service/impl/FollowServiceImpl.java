@@ -85,7 +85,7 @@ public class FollowServiceImpl extends ServiceImpl<FollowMapper, Follow> impleme
     }
 
     /**
-     * 展示当前用户与博主之间的共同好友
+     * 展示当前用户与作者之间的共同好友
      * @param id
      * @return
      */

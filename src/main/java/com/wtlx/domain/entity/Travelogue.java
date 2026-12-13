@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @TableName("tb_blog")
-public class Blog implements Serializable {
+public class Travelogue implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -26,25 +26,25 @@ public class Blog implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
     /**
-     * 商户id
+     * 历史游记关联的商户 ID
      */
     private Long shopId;
     /**
-     * 用户id
+     * 作者 ID
      */
     private Long userId;
     /**
-     * 用户图标
+     * 作者头像
      */
     @TableField(exist = false)
     private String icon;
     /**
-     * 用户姓名
+     * 作者昵称
      */
     @TableField(exist = false)
     private String name;
     /**
-     * 是否点赞过了
+     * 当前用户是否点赞
      */
     @TableField(exist = false)
     private Boolean isLike;
@@ -55,12 +55,12 @@ public class Blog implements Serializable {
     private String title;
 
     /**
-     * 探店的照片，最多9张，多张以","隔开
+     * 游记图片，多个地址用逗号分隔
      */
     private String images;
 
     /**
-     * 探店的文字描述
+     * 游记正文
      */
     private String content;
 

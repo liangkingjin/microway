@@ -23,7 +23,7 @@ public interface IFollowService extends IService<Follow> {
     Result isFollow(Long followId);
 
     /**
-     * 展现出当前用户与博主的共同好友
+     * 展现出当前用户与作者的共同好友
      * @param id
      * @return
      */

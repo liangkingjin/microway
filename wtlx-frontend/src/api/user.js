@@ -31,11 +31,11 @@ export function logout() {
   return request.post('/user/logout')
 }
 
-/** 上传头像（POST /upload/blog，multipart/form-data） */
+/** 上传头像（POST /upload/travelogue，multipart/form-data） */
 export function uploadAvatar(file) {
   const formData = new FormData()
   formData.append('file', file)
-  return request.post('/upload/blog', formData, {
+  return request.post('/upload/travelogue', formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
   })
 }

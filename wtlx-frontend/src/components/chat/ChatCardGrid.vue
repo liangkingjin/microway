@@ -1,11 +1,11 @@
 <template>
-  <div v-if="planCards.length" class="blog-card-strip">
+  <div v-if="planCards.length" class="chat-card-strip">
     <div class="strip-title">旅行计划</div>
     <div class="strip-body">
       <div
         v-for="card in planCards"
         :key="'plan-' + card.sourceId"
-        class="blog-card plan-card"
+        class="chat-card plan-card"
         @click="openPlan(card)"
       >
         <div class="card-icon">
@@ -20,13 +20,13 @@
     </div>
   </div>
 
-  <div v-if="docCards.length" class="blog-card-strip">
+  <div v-if="docCards.length" class="chat-card-strip">
     <div class="strip-title">参考游记与攻略</div>
     <div class="strip-body">
       <div
         v-for="card in docCards"
         :key="card.sourceType + '-' + card.sourceId"
-        class="blog-card"
+        class="chat-card"
         @click="openDoc(card)"
       >
         <div class="card-cover" :style="coverStyle(card)">
@@ -80,13 +80,13 @@ function openDoc(card) {
     router.push({ path: '/guide-detail', query: { id: card.sourceId } })
     return
   }
-  router.push({ path: '/blog-detail', query: { id: card.sourceId } })
+  router.push({ path: '/travelogue-detail', query: { id: card.sourceId } })
 }
 </script>
 
 <style scoped>
 /* 挂在回答气泡内部的附属分区：用一条细分隔线与正文隔开，属于同一条消息 */
-.blog-card-strip {
+.chat-card-strip {
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid #edf2f7;
@@ -94,7 +94,7 @@ function openDoc(card) {
   line-height: 1.5;
 }
 /* 两个分区连着出现时只保留第一条分隔线，否则中间夹一道多余横线 */
-.blog-card-strip + .blog-card-strip {
+.chat-card-strip + .chat-card-strip {
   margin-top: 10px;
   padding-top: 0;
   border-top: none;
@@ -121,7 +121,7 @@ function openDoc(card) {
   background: #e2e8f0;
   border-radius: 2px;
 }
-.blog-card {
+.chat-card {
   flex: 0 0 auto;
   width: 216px;
   display: flex;
@@ -135,7 +135,7 @@ function openDoc(card) {
   scroll-snap-align: start;
   transition: box-shadow 0.2s, transform 0.2s;
 }
-.blog-card:hover {
+.chat-card:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   transform: translateY(-1px);
 }

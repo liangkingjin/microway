@@ -1,5 +1,6 @@
 package com.wtlx.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -7,13 +8,14 @@ import java.time.LocalDateTime;
 import java.io.Serializable;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 /**
  * <p>
- * 博客评论表
+ * 游记评论表
  * </p>
  *
  * @author 金小梁
@@ -23,8 +25,8 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @TableName("tb_blog_comments")
-@ApiModel(value="TbBlogComments对象", description="博客评论表")
-public class TbBlogComments implements Serializable {
+@ApiModel(value="Comment", description="游记评论表")
+public class Comment implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -32,8 +34,10 @@ public class TbBlogComments implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    @ApiModelProperty(value = "关联的博客ID")
-    private Long blogId;
+    @ApiModelProperty(value = "关联的游记ID")
+    @TableField("blog_id")
+    @JsonProperty("blogId")
+    private Long travelogueId;
 
     @ApiModelProperty(value = "发表评论的用户ID")
     private Long userId;

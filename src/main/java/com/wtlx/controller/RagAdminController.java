@@ -59,7 +59,7 @@ public class RagAdminController {
                          @RequestParam(required = false) String docTypes) {
         List<String> types = StringUtils.hasText(docTypes)
                 ? Arrays.stream(docTypes.split(",")).map(String::trim).filter(StringUtils::hasText).toList()
-                : List.of(RagDocType.BLOG, RagDocType.GUIDE);
+                : List.of(RagDocType.TRAVELOGUE, RagDocType.GUIDE);
         List<RagHit> hits = ragSearchService.search(query,
                 topK == null ? ragProperties.getSearchTopK() : topK,
                 threshold == null ? ragProperties.getSearchThreshold() : threshold,

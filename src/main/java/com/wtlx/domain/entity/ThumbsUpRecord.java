@@ -30,7 +30,7 @@ public class ThumbsUpRecord implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    @ApiModelProperty(value = "业务类型：blog-博客，comment-评论，travel-游记，video-视频等")
+    @ApiModelProperty(value = "业务类型：blog-游记，comment-评论，travel-历史类型，video-视频等")
     private String type;
 
     @ApiModelProperty(value = "业务ID")

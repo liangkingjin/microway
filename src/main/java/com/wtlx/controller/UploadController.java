@@ -20,7 +20,7 @@ import java.util.UUID;
 @Api(tags = "文件上传")
 public class UploadController {
 
-    @PostMapping("/blog")
+    @PostMapping({"/travelogue", "/blog"})
     @ApiOperation("上传图片")
     public Result uploadImage(@RequestParam("file") MultipartFile image) {
         try {
@@ -39,9 +39,9 @@ public class UploadController {
         }
     }
 
-    @GetMapping("/blog/delete")
+    @GetMapping({"/travelogue/delete", "/blog/delete"})
     @ApiOperation("删除图片")
-    public Result deleteBlogImg(@RequestParam("name") String filename) {
+    public Result deleteTravelogueImg(@RequestParam("name") String filename) {
         File file = new File(SystemConstants.IMAGE_UPLOAD_DIR, filename);
         if (file.isDirectory()) {
             return Result.fail("错误的文件名称");

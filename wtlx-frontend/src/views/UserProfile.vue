@@ -15,12 +15,12 @@
     <div class="content">
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="游记" name="1">
-          <div v-for="b in blogs" :key="b.id" class="blog-item" @click="toBlogDetail(b)">
-            <div class="blog-img"><img :src="b.images.split(',')[0]" alt=""></div>
-            <div class="blog-info">
-              <div class="blog-title" v-html="b.title"></div>
-              <div class="blog-liked"><img src="/imgs/thumbup.png" alt=""> {{ b.liked }}</div>
-              <div class="blog-comments"><el-icon><ChatDotRound /></el-icon> {{ b.comments }}</div>
+          <div v-for="b in travelogues" :key="b.id" class="travelogue-item" @click="toTravelogueDetail(b)">
+            <div class="travelogue-img"><img :src="b.images.split(',')[0]" alt=""></div>
+            <div class="travelogue-info">
+              <div class="travelogue-title" v-html="b.title"></div>
+              <div class="travelogue-liked"><img src="/imgs/thumbup.png" alt=""> {{ b.liked }}</div>
+              <div class="travelogue-comments"><el-icon><ChatDotRound /></el-icon> {{ b.comments }}</div>
             </div>
           </div>
         </el-tab-pane>
@@ -64,7 +64,7 @@ const user = ref({})
 const loginUser = ref({})
 const activeName = ref('1')
 const info = ref({})
-const blogs = ref([])
+const travelogues = ref([])
 const followed = ref(false)
 const commonFollows = ref([])
 
@@ -73,13 +73,13 @@ onMounted(() => {
   queryLoginUser()
 })
 
-function toBlogDetail(blog) {
-  router.push('/blog-detail?id=' + blog.id)
+function toTravelogueDetail(travelogue) {
+  router.push('/travelogue-detail?id=' + travelogue.id)
 }
 
-function queryBlogs() {
-  request.get('/blog/of/user', { params: { id: user.value.id, current: 1 } })
-    .then(res => { blogs.value = res.data })
+function queryTravelogues() {
+  request.get('/travelogue/of/user', { params: { id: user.value.id, current: 1 } })
+    .then(res => { travelogues.value = res.data })
     .catch(err => ElMessage.error(err))
 }
 
@@ -95,7 +95,7 @@ function queryUser() {
     .then(res => {
       user.value = res.data
       queryUserInfo()
-      queryBlogs()
+      queryTravelogues()
       isFollowed()
     })
     .catch(err => console.log(err))
@@ -205,7 +205,7 @@ function toOtherInfo(id) {
   height: 40px;
   line-height: 40px;
 }
-.blog-item {
+.travelogue-item {
   cursor: pointer;
   background: #fff;
   border-radius: 12px;
@@ -214,14 +214,14 @@ function toOtherInfo(id) {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
   display: flex;
 }
-.blog-img {
+.travelogue-img {
   width: 40%;
   padding-bottom: 56.25%;
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
 }
-.blog-img img {
+.travelogue-img img {
   position: absolute;
   top: 0;
   left: 0;
@@ -229,11 +229,11 @@ function toOtherInfo(id) {
   height: 100%;
   object-fit: cover;
 }
-.blog-info {
+.travelogue-info {
   flex: 1;
   padding: 12px 16px;
 }
-.blog-title {
+.travelogue-title {
   font-size: 14px;
   font-weight: normal;
   color: #606266;
@@ -246,20 +246,20 @@ function toOtherInfo(id) {
   overflow: hidden;
   word-break: break-all;
 }
-.blog-liked,
-.blog-comments {
+.travelogue-liked,
+.travelogue-comments {
   display: inline-flex;
   align-items: center;
   color: #909399;
   font-size: 12px;
   margin-right: 12px;
 }
-.blog-liked img {
+.travelogue-liked img {
   width: 16px;
   height: 16px;
   margin-right: 4px;
 }
-.blog-comments .el-icon {
+.travelogue-comments .el-icon {
   margin-right: 4px;
   font-size: 12px;
 }

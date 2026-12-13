@@ -8,9 +8,9 @@ package com.wtlx.infrastructure.rag;
 public final class RagDocType {
 
     /**
-     * 站内已发布的旅游游记（tb_blog）
+     * 站内已发布的游记（tb_blog）
      */
-    public static final String BLOG = "BLOG";
+    public static final String TRAVELOGUE = "BLOG";
 
     /**
      * 官方攻略（guides）

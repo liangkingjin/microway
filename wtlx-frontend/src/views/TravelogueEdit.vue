@@ -1,10 +1,10 @@
 <template>
-  <div class="blog-edit-page">
+  <div class="travelogue-edit-page">
     <div class="header">
       <div class="header-cancel-btn" @click="goBack">取消</div>
       <div class="header-title">&nbsp;&nbsp;发游记</div>
       <div class="header-commit">
-        <div class="header-commit-btn" @click="submitBlog">发布</div>
+        <div class="header-commit-btn" @click="submitTravelogue">发布</div>
       </div>
     </div>
     <div class="upload-box">
@@ -20,10 +20,10 @@
         </div>
       </div>
     </div>
-    <div class="blog-title">
+    <div class="travelogue-title">
       <input v-model="params.title" type="text" placeholder="填写标题更容易上首页哦~">
     </div>
-    <div class="blog-content">
+    <div class="travelogue-content">
       <!-- 多行输入用 el-input textarea：原生 textarea 语义，Enter 换行、连续空格原样保留，
            高度随内容自增（minRows/maxRows），超出后内部滚动，避免底部被键盘遮挡 -->
       <el-input
@@ -45,7 +45,7 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import request, { uploadRequest } from '../api/request'
-import { normalizeContent } from '../utils/blogContent'
+import { normalizeContent } from '../utils/travelogueContent'
 
 const router = useRouter()
 
@@ -59,7 +59,7 @@ const params = reactive({ title: '', content: '' })
 const fileInput = ref(null)
 const submitting = ref(false)
 
-function submitBlog() {
+function submitTravelogue() {
   const title = params.title.trim()
   const content = normalizeContent(params.content)
   if (!title) {
@@ -75,7 +75,7 @@ function submitBlog() {
 
   const data = { title, content }
   data.images = fileList.value.join(',')
-  request.post('/blog', data)
+  request.post('/travelogue', data)
     .then(() => {
       ElMessage.success('发布成功')
       router.push('/profile')
@@ -96,7 +96,7 @@ function fileSelected(e) {
   const config = {
     headers: { 'Content-Type': 'multipart/form-data;boundary=' + new Date().getTime() }
   }
-  uploadRequest.post('/upload/blog', formData, config)
+  uploadRequest.post('/upload/travelogue', formData, config)
     .then(res => {
       fileNames.value.push(res.data)
       fileList.value.push('/imgs' + res.data)
@@ -106,7 +106,7 @@ function fileSelected(e) {
 }
 
 function deletePic(i) {
-  request.get('/upload/blog/delete?name=' + encodeURIComponent(fileNames.value[i]))
+  request.get('/upload/travelogue/delete?name=' + encodeURIComponent(fileNames.value[i]))
     .then(() => {
       fileList.value.splice(i, 1)
       fileNames.value.splice(i, 1)
@@ -120,7 +120,6 @@ function goBack() {
 </script>
 
 <style scoped>
-/* 样式合并自原 blog-edit.html <style> 内联块 + css/blog-edit.css */
 .header {
   display: flex;
   align-items: center;
@@ -213,7 +212,7 @@ function goBack() {
   cursor: pointer;
   z-index: 99;
 }
-.blog-title input {
+.travelogue-title input {
   width: 100%;
   box-sizing: border-box;
   padding: 16px 20px;
@@ -224,7 +223,7 @@ function goBack() {
 }
 /* 正文输入：沿用原 textarea 的无边框满宽风格，改为作用于 el-input 内部 textarea。
    padding-bottom 给右下角字数统计留出空间，避免文字压到计数上 */
-.blog-content :deep(.el-textarea__inner) {
+.travelogue-content :deep(.el-textarea__inner) {
   width: 100%;
   box-sizing: border-box;
   padding: 20px 20px 30px;
@@ -238,10 +237,10 @@ function goBack() {
   color: #333;
   outline: none;
 }
-.blog-content :deep(.el-textarea__inner:focus) {
+.travelogue-content :deep(.el-textarea__inner:focus) {
   box-shadow: none;
 }
-.blog-content :deep(.el-input__count) {
+.travelogue-content :deep(.el-input__count) {
   right: 16px;
   bottom: 8px;
   background: transparent;
@@ -254,7 +253,7 @@ input::placeholder {
 textarea::placeholder {
   color: #cccccc;
 }
-.blog-content :deep(.el-textarea__inner::placeholder) {
+.travelogue-content :deep(.el-textarea__inner::placeholder) {
   color: #cccccc;
 }
 .divider {

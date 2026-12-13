@@ -2,7 +2,7 @@ package com.wtlx.service;
 
 /**
  * 点赞服务接口
- * 提供博客、评论、游记等内容的点赞功能
+ * 提供游记和评论的点赞功能
  * 点赞数据存储在Redis中，通过定时任务持久化到数据库
  *
  * @author 金小梁
@@ -10,9 +10,9 @@ package com.wtlx.service;
 public interface ILikedService {
 
     /**
-     * 点赞类型常量：博客
+     * 游记点赞，沿用历史存储标识
      */
-    String TYPE_BLOG = "blog";
+    String TYPE_TRAVELOGUE = "blog";
 
     /**
      * 点赞类型常量：评论
@@ -20,14 +20,14 @@ public interface ILikedService {
     String TYPE_COMMENT = "comment";
 
     /**
-     * 点赞类型常量：游记
+     * 历史点赞类型，兼容原有 Redis 数据
      */
     String TYPE_TRAVEL = "travel";
 
     /**
      * 点赞内容
      *
-     * @param type   内容类型：blog-博客, comment-评论, travel-游记
+     * @param type   内容类型：blog-游记, comment-评论, travel-历史类型
      * @param id     内容ID
      * @param userId 用户ID
      * @return true-点赞成功, false-取消点赞

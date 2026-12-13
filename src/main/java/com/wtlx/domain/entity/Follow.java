@@ -33,7 +33,7 @@ public class Follow implements Serializable {
     private Long userId;
 
     /**
-     * 关联的用户id,用户关注的博主
+     * 关联的用户id,用户关注的作者
      */
     private Long followUserId;
 

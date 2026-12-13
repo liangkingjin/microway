@@ -3,10 +3,10 @@ package com.wtlx.infrastructure.rag.loader;
 import com.wtlx.infrastructure.rag.config.RagProperties;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.wtlx.infrastructure.rag.RagDocType;
-import com.wtlx.domain.entity.Blog;
+import com.wtlx.domain.entity.Travelogue;
 import com.wtlx.domain.entity.Guides;
 import com.wtlx.domain.entity.RagSourceIndex;
-import com.wtlx.mapper.BlogMapper;
+import com.wtlx.mapper.TravelogueMapper;
 import com.wtlx.mapper.GuidesMapper;
 import com.wtlx.mapper.RagSourceIndexMapper;
 import jakarta.annotation.PostConstruct;
@@ -49,7 +49,7 @@ public class RagRebuildService {
     private RagProperties ragProperties;
 
     @Resource
-    private BlogMapper blogMapper;
+    private TravelogueMapper travelogueMapper;
 
     @Resource
     private GuidesMapper guidesMapper;
@@ -69,7 +69,7 @@ public class RagRebuildService {
             try {
                 Thread.sleep(STARTUP_DELAY_MS);
                 log.info("RAG 启动回填开始");
-                log.info("RAG 启动回填完成（游记）: {}", rebuildMissing(RagDocType.BLOG));
+                log.info("RAG 启动回填完成（游记）: {}", rebuildMissing(RagDocType.TRAVELOGUE));
                 log.info("RAG 启动回填完成（攻略）: {}", rebuildMissing(RagDocType.GUIDE));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -111,10 +111,10 @@ public class RagRebuildService {
     }
 
     private List<Long> listAllSourceIds(String docType) {
-        if (RagDocType.BLOG.equals(docType)) {
-            return blogMapper.selectList(new LambdaQueryWrapper<Blog>()
-                            .select(Blog::getId))
-                    .stream().map(Blog::getId).collect(Collectors.toList());
+        if (RagDocType.TRAVELOGUE.equals(docType)) {
+            return travelogueMapper.selectList(new LambdaQueryWrapper<Travelogue>()
+                            .select(Travelogue::getId))
+                    .stream().map(Travelogue::getId).collect(Collectors.toList());
         }
         if (RagDocType.GUIDE.equals(docType)) {
             return guidesMapper.selectList(new LambdaQueryWrapper<Guides>()

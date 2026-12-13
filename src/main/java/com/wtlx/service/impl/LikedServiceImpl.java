@@ -1,9 +1,9 @@
 package com.wtlx.service.impl;
 
-import com.wtlx.mapper.BlogMapper;
+import com.wtlx.mapper.TravelogueMapper;
 import com.wtlx.service.IThumbsUpRecordService;
 import com.wtlx.service.ILikedService;
-import com.wtlx.service.ITbBlogCommentsService;
+import com.wtlx.service.ICommentService;
 import com.wtlx.utils.RedisConstants;
 import com.wtlx.infrastructure.mq.producer.ThumbsUpProducer;
 import lombok.extern.slf4j.Slf4j;
@@ -36,10 +36,10 @@ public class LikedServiceImpl implements ILikedService {
     private ThumbsUpProducer thumbsUpProducer;
 
     @Resource
-    private BlogMapper blogMapper;
+    private TravelogueMapper travelogueMapper;
 
     @Resource
-    private ITbBlogCommentsService commentsService;
+    private ICommentService commentService;
 
     @Resource
     private IThumbsUpRecordService thumbsUpRecordService;
@@ -53,8 +53,8 @@ public class LikedServiceImpl implements ILikedService {
      */
     private String getUserKey(String type, Long id) {
         switch (type) {
-            case ILikedService.TYPE_BLOG:
-                return RedisConstants.BLOG_LIKED_USER_KEY + id;
+            case ILikedService.TYPE_TRAVELOGUE:
+                return RedisConstants.TRAVELOGUE_LIKED_USER_KEY + id;
             case ILikedService.TYPE_COMMENT:
                 return RedisConstants.COMMENT_LIKED_USER_KEY + id;
             case ILikedService.TYPE_TRAVEL:
@@ -73,8 +73,8 @@ public class LikedServiceImpl implements ILikedService {
      */
     private String getCountKey(String type) {
         switch (type) {
-            case ILikedService.TYPE_BLOG:
-                return RedisConstants.BLOG_LIKED_COUNT_KEY;
+            case ILikedService.TYPE_TRAVELOGUE:
+                return RedisConstants.TRAVELOGUE_LIKED_COUNT_KEY;
             case ILikedService.TYPE_COMMENT:
                 return RedisConstants.COMMENT_LIKED_COUNT_KEY;
             case ILikedService.TYPE_TRAVEL:
@@ -161,7 +161,7 @@ public class LikedServiceImpl implements ILikedService {
 
     /**
      * 持久化点赞记录到数据库
-     * 定时任务调用，将Redis中的点赞用户同步到blog_likes表
+     * 定时任务调用，将Redis中的点赞用户同步到点赞记录表
      *
      * @return 同步的记录数
      */
@@ -169,8 +169,8 @@ public class LikedServiceImpl implements ILikedService {
     public int syncLikedCountToDb() {
         AtomicInteger syncCount = new AtomicInteger(0);
 
-        // 持久化博客点赞记录
-        syncCount.addAndGet(syncBlogLikes());
+        // 持久化游记点赞记录
+        syncCount.addAndGet(syncTravelogueLikes());
 
         // 持久化评论点赞记录
         syncCount.addAndGet(syncCommentLikes());
@@ -180,40 +180,40 @@ public class LikedServiceImpl implements ILikedService {
     }
 
     /**
-     * 持久化博客点赞记录
+     * 持久化游记点赞记录
      *
      * @return 同步的记录数
      */
-    private int syncBlogLikes() {
+    private int syncTravelogueLikes() {
         AtomicInteger count = new AtomicInteger(0);
-        Set<String> userKeys = stringRedisTemplate.keys(RedisConstants.BLOG_LIKED_USER_KEY + "*");
+        Set<String> userKeys = stringRedisTemplate.keys(RedisConstants.TRAVELOGUE_LIKED_USER_KEY + "*");
 
         if (userKeys != null && !userKeys.isEmpty()) {
             for (String userKey : userKeys) {
                 try {
-                    String blogIdStr = userKey.replace(RedisConstants.BLOG_LIKED_USER_KEY, "");
-                    Long blogId = Long.parseLong(blogIdStr);
+                    String travelogueIdStr = userKey.replace(RedisConstants.TRAVELOGUE_LIKED_USER_KEY, "");
+                    Long travelogueId = Long.parseLong(travelogueIdStr);
 
                     // 获取所有点赞用户
                     Set<String> members = stringRedisTemplate.opsForSet().members(userKey);
                     if (members != null) {
                         for (String userIdStr : members) {
                             Long userId = Long.parseLong(userIdStr);
-                            thumbsUpRecordService.saveOrUpdateLikeRecord(ILikedService.TYPE_BLOG, blogId, userId, 1);
+                            thumbsUpRecordService.saveOrUpdateLikeRecord(ILikedService.TYPE_TRAVELOGUE, travelogueId, userId, 1);
                             count.incrementAndGet();
                         }
                     }
 
                     // 从聚合ZSet获取点赞数并更新DB
-                    String countKey = RedisConstants.BLOG_LIKED_COUNT_KEY;
-                    Double score = stringRedisTemplate.opsForZSet().score(countKey, blogIdStr);
+                    String countKey = RedisConstants.TRAVELOGUE_LIKED_COUNT_KEY;
+                    Double score = stringRedisTemplate.opsForZSet().score(countKey, travelogueIdStr);
                     if (score != null && score > 0) {
-                        thumbsUpRecordService.asyncUpdateLikeCount(ILikedService.TYPE_BLOG, blogId, true);
+                        thumbsUpRecordService.asyncUpdateLikeCount(ILikedService.TYPE_TRAVELOGUE, travelogueId, true);
                     }
 
-                    log.debug("持久化博客[{}]点赞记录: {}条", blogId, members != null ? members.size() : 0);
+                    log.debug("持久化游记[{}]点赞记录: {}条", travelogueId, members != null ? members.size() : 0);
                 } catch (Exception e) {
-                    log.error("持久化博客点赞记录失败，key: {}", userKey, e);
+                    log.error("持久化游记点赞记录失败，key: {}", userKey, e);
                 }
             }
         }

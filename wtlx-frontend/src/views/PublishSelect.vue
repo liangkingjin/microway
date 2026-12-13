@@ -9,7 +9,7 @@
       </div>
 
       <div class="publish-options">
-        <div class="publish-option" @click="toBlogEdit">
+        <div class="publish-option" @click="toTravelogueEdit">
           <div class="option-icon">
             <el-icon><Notebook /></el-icon>
           </div>
@@ -32,8 +32,8 @@ import HeaderBar from '../components/HeaderBar.vue'
 
 const router = useRouter()
 
-function toBlogEdit() {
-  router.push('/blog-edit')
+function toTravelogueEdit() {
+  router.push('/travelogue-edit')
 }
 </script>
 

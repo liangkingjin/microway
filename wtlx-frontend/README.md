@@ -50,7 +50,7 @@ wtlx-frontend/
     │   └── header.css          # 公共头部样式（原 css/header.css）
     ├── utils/index.js          # getUrlParam（hash 路由 query 适配）/ formatPrice（原 common.js util）
     └── views/                  # 20 个业务视图 + NotFound（PascalCase 语义化命名，见「八、命名规范」）
-        ├── HomeFeed.vue / BlogFeed.vue / BlogDetail.vue / BlogEdit.vue
+        ├── HomeFeed.vue / TravelogueFeed.vue / TravelogueDetail.vue / TravelogueEdit.vue
         ├── GuideList.vue / GuideDetail.vue / SpotDetail.vue
         ├── TravelPlanList.vue / TravelPlanDetail.vue / MapNavigation.vue
         ├── HotelOrderDetail.vue / TicketOrderDetail.vue
@@ -74,12 +74,12 @@ wtlx-frontend/
 | hotel-order-detail.html | `/hotel-order-detail` | HotelOrderDetail.vue | ✅ |
 | ticket-order-detail.html | `/ticket-order-detail` | TicketOrderDetail.vue | ✅ |
 | publish-select.html | `/publish-select` | PublishSelect.vue | ✅ |
-| blog-detail.html | `/blog-detail` | BlogDetail.vue | ✅ |
-| blog-edit.html | `/blog-edit` | BlogEdit.vue | ✅ |
+| blog-detail.html | `/travelogue-detail` | TravelogueDetail.vue | ✅ |
+| blog-edit.html | `/travelogue-edit` | TravelogueEdit.vue | ✅ |
 | info.html | `/profile` | Profile.vue | ✅ |
 | info-edit.html | `/profile-edit` | ProfileEdit.vue | ✅ |
 | other-info.html | `/user-profile` | UserProfile.vue | ✅ |
-| watch.html | `/blogs` | BlogFeed.vue | ✅ |
+| watch.html | `/travelogues` | TravelogueFeed.vue | ✅ |
 | 旅游清单.html | `/travel-plan-list` | TravelPlanList.vue | ✅ |
 | 清单详情.html | `/travel-plan-detail` | TravelPlanDetail.vue | ✅ |
 | privacy-policy.html | `/privacy-policy` | PrivacyPolicy.vue | ❌（协议页） |
@@ -143,7 +143,7 @@ server {
 ## 七、已知行为差异（迁移汇总）
 
 1. **缺图兜底**：原页面引用的 `/imgs/icons/default-icon.png`、`default-shop.jpg`、`hotel-room1~3.jpg`、`user5-icon.png`、`./imgs/default.png` 等素材库中本不存在（原页面即坏链），统一改用真实存在的 `/imgs/icons/default-icon.jpg` 兜底。
-2. **头部组件化**：标准 `div.header > .header-back-btn + .header-title` 结构页统一替换为 `<HeaderBar>` 组件（首页/AI 页自定义头部保留内联）；自定义头部页（订单详情 `.detail-header`、协议页 `.policy-header`、blog-edit/video-edit 发布头）保留原结构。
+2. **头部组件化**：标准 `div.header > .header-back-btn + .header-title` 结构页统一替换为 `<HeaderBar>` 组件（首页/AI 页自定义头部保留内联）；自定义头部页（订单详情 `.detail-header`、协议页 `.policy-header`、travelogue-edit/video-edit 发布头）保留原结构。
 3. **登录校验收敛**：原各页 `mounted` 中 `token` 检查 + `location.href='/login.html'` 跳转已删除，由路由守卫与 request 拦截器 401 统一处理。
 4. **AI 链路**：会话列表 localStorage 维护（`ai_sessions`）、旧 `ai_chat_id` 自动迁移、SSE 直连 9999（fetch/EventSource 绕过 axios 拦截器）。
 5. **页面级小修（行为等价或修复原缺陷）**：
@@ -166,7 +166,7 @@ server {
 | --- | --- | --- | --- |
 | 视图 / 组件文件 | PascalCase、多单词、语义化；**文件名 = 路由 `name`** | `GuideDetail.vue`、`ProfileEdit.vue` | `GonglueDetail.vue`、`Info.vue`、`Page1.vue` |
 | 路由 `path` | kebab-case 英文，与页面职责对应 | `/guide-detail`、`/user-profile` | `/gonglue-detail`、`/page1` |
-| JS / TS 模块、工具函数 | camelCase | `blogContent.js`、`useProfileBlogs.js` | `common2.js`、`ZhaoGonglue.js` |
+| JS / TS 模块、工具函数 | camelCase | `travelogueContent.js`、`useProfileTravelogues.js` | `common2.js`、`ZhaoGonglue.js` |
 | 组件目录 | 按功能域分组（`chat/` `profile/` `common/`） | `components/chat/ChatCardGrid.vue` | 全部堆在 `components/` 根目录 |
 
 **禁止**：拼音或拼音缩写（`Gonglue`、`Jingdian`、`Zhaogonglue`）、无语义编号（`Page1`、`Login2`）、单单词视图名（`Top`、`Watch`、`Map`、`Info`、`AI`，既与 HTML/浏览器全局名冲突也无法表达职责）。
@@ -183,7 +183,7 @@ server {
 | `ZhaoGonglue.vue` | `GuideList.vue` | `/zhaogonglue` | `/guides` |
 | `GonglueDetail.vue` | `GuideDetail.vue` | `/gonglue-detail` | `/guide-detail` |
 | `Map.vue` | `MapNavigation.vue` | `/map` | `/map-navigation` |
-| `Watch.vue` | `BlogFeed.vue` | `/watch` | `/blogs` |
+| `Watch.vue` | `TravelogueFeed.vue` | `/watch` | `/travelogues` |
 | `TravelList.vue` | `TravelPlanList.vue` | `/travel-list` | `/travel-plan-list` |
 | `ListDetail.vue` | `TravelPlanDetail.vue` | `/list-detail` | `/travel-plan-detail` |
 

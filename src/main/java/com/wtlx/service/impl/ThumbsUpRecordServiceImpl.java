@@ -2,13 +2,14 @@ package com.wtlx.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.wtlx.domain.entity.Blog;
+import com.wtlx.domain.entity.Travelogue;
 import com.wtlx.domain.entity.ThumbsUpRecord;
-import com.wtlx.domain.entity.TbBlogComments;
+import com.wtlx.domain.entity.Comment;
 import com.wtlx.mapper.ThumbsUpRecordMapper;
-import com.wtlx.mapper.BlogMapper;
+import com.wtlx.mapper.TravelogueMapper;
 import com.wtlx.service.IThumbsUpRecordService;
-import com.wtlx.service.ITbBlogCommentsService;
+import com.wtlx.service.ILikedService;
+import com.wtlx.service.ICommentService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -28,23 +29,23 @@ public class ThumbsUpRecordServiceImpl extends ServiceImpl<ThumbsUpRecordMapper,
     private ThumbsUpRecordMapper thumbsUpRecordMapper;
 
     @Resource
-    private BlogMapper blogMapper;
+    private TravelogueMapper travelogueMapper;
 
     @Resource
-    private ITbBlogCommentsService commentsService;
+    private ICommentService commentService;
 
     /**
      * 更新业务表点赞数
      *
-     * @param type   点赞类型：blog-博客，comment-评论
+     * @param type   点赞类型：blog-游记，comment-评论
      * @param bizId  业务ID
      * @param isLike true-点赞，false-取消点赞
      */
     @Override
     public void asyncUpdateLikeCount(String type, Long bizId, boolean isLike) {
         try {
-            if ("blog".equals(type)) {
-                updateBlogLikeCount(bizId, isLike);
+            if (ILikedService.TYPE_TRAVELOGUE.equals(type)) {
+                updateTravelogueLikeCount(bizId, isLike);
             } else if ("comment".equals(type)) {
                 updateCommentLikeCount(bizId, isLike);
             }
@@ -55,15 +56,15 @@ public class ThumbsUpRecordServiceImpl extends ServiceImpl<ThumbsUpRecordMapper,
     }
 
     /**
-     * 更新博客点赞数
+     * 更新游记点赞数
      */
-    private void updateBlogLikeCount(Long blogId, boolean isLike) {
-        Blog blog = blogMapper.selectById(blogId);
-        if (blog != null) {
-            int liked = blog.getLiked() != null ? blog.getLiked() : 0;
+    private void updateTravelogueLikeCount(Long travelogueId, boolean isLike) {
+        Travelogue travelogue = travelogueMapper.selectById(travelogueId);
+        if (travelogue != null) {
+            int liked = travelogue.getLiked() != null ? travelogue.getLiked() : 0;
             liked = isLike ? liked + 1 : Math.max(0, liked - 1);
-            blog.setLiked(liked);
-            blogMapper.updateById(blog);
+            travelogue.setLiked(liked);
+            travelogueMapper.updateById(travelogue);
         }
     }
 
@@ -71,12 +72,12 @@ public class ThumbsUpRecordServiceImpl extends ServiceImpl<ThumbsUpRecordMapper,
      * 更新评论点赞数
      */
     private void updateCommentLikeCount(Long commentId, boolean isLike) {
-        TbBlogComments comment = commentsService.getById(commentId);
+        Comment comment = commentService.getById(commentId);
         if (comment != null) {
             int liked = comment.getLiked() != null ? comment.getLiked() : 0;
             liked = isLike ? liked + 1 : Math.max(0, liked - 1);
             comment.setLiked(liked);
-            commentsService.updateById(comment);
+            commentService.updateById(comment);
         }
     }
 

@@ -2,7 +2,7 @@ package com.wtlx.infrastructure.rag.loader;
 
 import com.wtlx.infrastructure.rag.splitter.ChineseTextSplitter;
 import com.wtlx.infrastructure.rag.RagDocType;
-import com.wtlx.domain.entity.Blog;
+import com.wtlx.domain.entity.Travelogue;
 import com.wtlx.domain.entity.Guides;
 import org.springframework.ai.document.Document;
 import org.springframework.util.DigestUtils;
@@ -62,26 +62,26 @@ public class RagDocumentFactory {
     /**
      * 游记 → 切片文档列表
      *
-     * @param blog 游记；为 null 时返回空列表
+     * @param travelogue 游记；为 null 时返回空列表
      * @return 切片文档
      */
-    public List<Document> fromBlog(Blog blog) {
-        if (blog == null || blog.getId() == null) {
+    public List<Document> fromTravelogue(Travelogue travelogue) {
+        if (travelogue == null || travelogue.getId() == null) {
             return List.of();
         }
-        String title = safe(blog.getTitle());
-        String body = safe(blog.getContent());
+        String title = safe(travelogue.getTitle());
+        String body = safe(travelogue.getContent());
         String text = "游记标题：" + title + "\n" + body;
         Map<String, Object> base = new HashMap<>();
-        base.put("docType", RagDocType.BLOG);
-        base.put("sourceId", String.valueOf(blog.getId()));
+        base.put("docType", RagDocType.TRAVELOGUE);
+        base.put("sourceId", String.valueOf(travelogue.getId()));
         base.put("title", title);
-        base.put("authorId", blog.getUserId() == null ? null : String.valueOf(blog.getUserId()));
-        base.put("cover", firstImage(blog.getImages()));
-        base.put("liked", blog.getLiked() == null ? 0 : blog.getLiked());
-        base.put("contentHash", contentHash(title, body, safe(blog.getImages())));
-        base.put("sourceUpdatedAt", String.valueOf(blog.getUpdateTime() == null ? blog.getCreateTime() : blog.getUpdateTime()));
-        return build(RagDocType.BLOG, blog.getId(), text, base);
+        base.put("authorId", travelogue.getUserId() == null ? null : String.valueOf(travelogue.getUserId()));
+        base.put("cover", firstImage(travelogue.getImages()));
+        base.put("liked", travelogue.getLiked() == null ? 0 : travelogue.getLiked());
+        base.put("contentHash", contentHash(title, body, safe(travelogue.getImages())));
+        base.put("sourceUpdatedAt", String.valueOf(travelogue.getUpdateTime() == null ? travelogue.getCreateTime() : travelogue.getUpdateTime()));
+        return build(RagDocType.TRAVELOGUE, travelogue.getId(), text, base);
     }
 
     /**

@@ -100,7 +100,7 @@ Microway（微途旅行）是一个前后端分离的大学生旅游平台。用
 ```
 wtlx/
 ├── src/main/java/com/wtlx/        # 后端源码
-│   ├── controller/                 # 接口层（博客 / 评论 / 点赞 / AI / 地图…）
+│   ├── controller/                 # 接口层（游记 / 评论 / 点赞 / AI / 地图…）
 │   ├── service/                    # 业务层
 │   ├── config/                     # ReactAgent、数据源、MVC 等配置
 │   ├── infrastructure/             # 基础设施（RAG、MQ、取消令牌、拦截器…）

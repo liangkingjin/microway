@@ -1,39 +1,39 @@
 <template>
   <div class="page-container">
-    <HeaderBar title="博客详情" :show-back="true" />
+    <HeaderBar title="游记详情" :show-back="true" />
     <div class="page-scroll">
-      <div class="blog-info-box" ref="swiperBox"
+      <div class="travelogue-info-box" ref="swiperBox"
            @touchstart="moveStart"
            @touchmove="moving"
            @touchend="moveEnd">
-        <div class="swiper-item" v-for="(img, i) in blog.images" :key="i">
+        <div class="swiper-item" v-for="(img, i) in travelogue.images" :key="i">
           <img :src="img" alt="" style="width: 100%" height="100%">
         </div>
       </div>
       <div class="basic">
         <div class="basic-icon" @click="toOtherInfo">
-          <img :src="blog.icon || '/imgs/icons/default-icon.jpg'" alt="">
+          <img :src="travelogue.icon || '/imgs/icons/default-icon.jpg'" alt="">
         </div>
         <div class="basic-info">
-          <div class="name">{{ blog.name }}</div>
-          <span class="time">{{ formatTime(new Date(blog.createTime)) }}</span>
+          <div class="name">{{ travelogue.name }}</div>
+          <span class="time">{{ formatTime(new Date(travelogue.createTime)) }}</span>
         </div>
         <div style="width: 20%">
-          <div class="logout-btn" @click="follow" v-show="!user || user.id !== blog.userId">
+          <div class="logout-btn" @click="follow" v-show="!user || user.id !== travelogue.userId">
             {{ followed ? '取消关注' : '关注' }}
           </div>
         </div>
       </div>
       <!-- 正文既要兼容历史 HTML 数据，也要还原新游记里的换行与连续空格，
            统一走 toDisplayHtml（纯文本转义后 \n→<br>、空格→&nbsp;） -->
-      <div class="blog-text" v-html="toDisplayHtml(blog.content)"></div>
+      <div class="travelogue-text" v-html="toDisplayHtml(travelogue.content)"></div>
       <!-- 点赞卡：桌面端由 margin-inline 走版心居中，移动端退化为 16px 边距 -->
       <div class="zan-box wt-card">
-        <div class="zan-count" :class="{ 'is-liked': blog.isLike }" @click="addLike">
+        <div class="zan-count" :class="{ 'is-liked': travelogue.isLike }" @click="addLike">
           <svg t="1646634642977" class="icon zan-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" width="20" height="20">
-            <path d="M160 944c0 8.8-7.2 16-16 16h-32c-26.5 0-48-21.5-48-48V528c0-26.5 21.5-48 48-48h32c8.8 0 16 7.2 16 16v448zM96 416c-53 0-96 43-96 96v416c0 53 43 96 96 96h96c17.7 0 32-14.3 32-32V448c0-17.7-14.3-32-32-32H96zM505.6 64c16.2 0 26.4 8.7 31 13.9 4.6 5.2 12.1 16.3 10.3 32.4l-23.5 203.4c-4.9 42.2 8.6 84.6 36.8 116.4 28.3 31.7 68.9 49.9 111.4 49.9h271.2c6.6 0 10.8 3.3 13.2 6.1s5 7.5 4 14l-48 303.4c-6.9 43.6-29.1 83.4-62.7 112C815.8 944.2 773 960 728.9 960h-317c-33.1 0-59.9-26.8-59.9-59.9v-455c0-6.1 1.7-12 5-17.1 69.5-109 106.4-234.2 107-364h41.6z m0-64h-44.9C427.2 0 400 27.2 400 60.7c0 127.1-39.1 251.2-112 355.3v484.1c0 68.4 55.5 123.9 123.9 123.9h317c122.7 0 227.2-89.3 246.3-210.5l47.9-303.4c7.8-49.4-30.4-94.1-80.4-94.1H671.6c-50.9 0-90.5-44.4-84.6-95l23.5-203.4C617.7 55 568.7 0 505.6 0z" :fill="blog.isLike ? '#ff6633' : '#82848a'"></path>
+            <path d="M160 944c0 8.8-7.2 16-16 16h-32c-26.5 0-48-21.5-48-48V528c0-26.5 21.5-48 48-48h32c8.8 0 16 7.2 16 16v448zM96 416c-53 0-96 43-96 96v416c0 53 43 96 96 96h96c17.7 0 32-14.3 32-32V448c0-17.7-14.3-32-32-32H96zM505.6 64c16.2 0 26.4 8.7 31 13.9 4.6 5.2 12.1 16.3 10.3 32.4l-23.5 203.4c-4.9 42.2 8.6 84.6 36.8 116.4 28.3 31.7 68.9 49.9 111.4 49.9h271.2c6.6 0 10.8 3.3 13.2 6.1s5 7.5 4 14l-48 303.4c-6.9 43.6-29.1 83.4-62.7 112C815.8 944.2 773 960 728.9 960h-317c-33.1 0-59.9-26.8-59.9-59.9v-455c0-6.1 1.7-12 5-17.1 69.5-109 106.4-234.2 107-364h41.6z m0-64h-44.9C427.2 0 400 27.2 400 60.7c0 127.1-39.1 251.2-112 355.3v484.1c0 68.4 55.5 123.9 123.9 123.9h317c122.7 0 227.2-89.3 246.3-210.5l47.9-303.4c7.8-49.4-30.4-94.1-80.4-94.1H671.6c-50.9 0-90.5-44.4-84.6-95l23.5-203.4C617.7 55 568.7 0 505.6 0z" :fill="travelogue.isLike ? '#ff6633' : '#82848a'"></path>
           </svg>
-          <span class="zan-count__num">{{ blog.liked }}</span>
+          <span class="zan-count__num">{{ travelogue.liked }}</span>
           <span class="zan-count__unit">人点赞</span>
         </div>
         <div class="zan-avatars" v-if="likes.length">
@@ -43,7 +43,7 @@
           <span class="zan-more" v-if="likes.length > 6">+{{ likes.length - 6 }}</span>
         </div>
       </div>
-      <div class="blog-comments wt-card">
+      <div class="travelogue-comments wt-card">
         <div class="comments-head">
           <span class="comments-title">网友评价</span>
           <span class="comments-count">{{ comments.length }}</span>
@@ -157,9 +157,9 @@
       <div class="foot-box">
         <div class="foot-view" @click="addLike()">
           <svg t="1646634642977" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" width="26" height="26">
-            <path d="M160 944c0 8.8-7.2 16-16 16h-32c-26.5 0-48-21.5-48-48V528c0-26.5 21.5-48 48-48h32c8.8 0 16 7.2 16 16v448zM96 416c-53 0-96 43-96 96v416c0 53 43 96 96 96h96c17.7 0 32-14.3 32-32V448c0-17.7-14.3-32-32-32H96zM505.6 64c16.2 0 26.4 8.7 31 13.9 4.6 5.2 12.1 16.3 10.3 32.4l-23.5 203.4c-4.9 42.2 8.6 84.6 36.8 116.4 28.3 31.7 68.9 49.9 111.4 49.9h271.2c6.6 0 10.8 3.3 13.2 6.1s5 7.5 4 14l-48 303.4c-6.9 43.6-29.1 83.4-62.7 112C815.8 944.2 773 960 728.9 960h-317c-33.1 0-59.9-26.8-59.9-59.9v-455c0-6.1 1.7-12 5-17.1 69.5-109 106.4-234.2 107-364h41.6z m0-64h-44.9C427.2 0 400 27.2 400 60.7c0 127.1-39.1 251.2-112 355.3v484.1c0 68.4 55.5 123.9 123.9 123.9h317c122.7 0 227.2-89.3 246.3-210.5l47.9-303.4c7.8-49.4-30.4-94.1-80.4-94.1H671.6c-50.9 0-90.5-44.4-84.6-95l23.5-203.4C617.7 55 568.7 0 505.6 0z" :fill="blog.isLike ? '#ff6633' : '#82848a'"></path>
+            <path d="M160 944c0 8.8-7.2 16-16 16h-32c-26.5 0-48-21.5-48-48V528c0-26.5 21.5-48 48-48h32c8.8 0 16 7.2 16 16v448zM96 416c-53 0-96 43-96 96v416c0 53 43 96 96 96h96c17.7 0 32-14.3 32-32V448c0-17.7-14.3-32-32-32H96zM505.6 64c16.2 0 26.4 8.7 31 13.9 4.6 5.2 12.1 16.3 10.3 32.4l-23.5 203.4c-4.9 42.2 8.6 84.6 36.8 116.4 28.3 31.7 68.9 49.9 111.4 49.9h271.2c6.6 0 10.8 3.3 13.2 6.1s5 7.5 4 14l-48 303.4c-6.9 43.6-29.1 83.4-62.7 112C815.8 944.2 773 960 728.9 960h-317c-33.1 0-59.9-26.8-59.9-59.9v-455c0-6.1 1.7-12 5-17.1 69.5-109 106.4-234.2 107-364h41.6z m0-64h-44.9C427.2 0 400 27.2 400 60.7c0 127.1-39.1 251.2-112 355.3v484.1c0 68.4 55.5 123.9 123.9 123.9h317c122.7 0 227.2-89.3 246.3-210.5l47.9-303.4c7.8-49.4-30.4-94.1-80.4-94.1H671.6c-50.9 0-90.5-44.4-84.6-95l23.5-203.4C617.7 55 568.7 0 505.6 0z" :fill="travelogue.isLike ? '#ff6633' : '#82848a'"></path>
           </svg>
-          <span :class="{ liked: blog.isLike }">{{ blog.liked }}</span>
+          <span :class="{ liked: travelogue.isLike }">{{ travelogue.liked }}</span>
         </div>
       </div>
     </div>
@@ -173,11 +173,11 @@ import { ElMessage } from 'element-plus'
 import HeaderBar from '../components/HeaderBar.vue'
 import request from '../api/request'
 import { getUrlParam } from '../utils/index'
-import { toDisplayHtml } from '../utils/blogContent'
+import { toDisplayHtml } from '../utils/travelogueContent'
 
 const router = useRouter()
 
-const blog = ref({})
+const travelogue = ref({})
 const likes = ref([])
 const user = ref({})
 const followed = ref(false)
@@ -211,13 +211,13 @@ function each(ary, callback) {
 
 onMounted(() => {
   const id = getUrlParam('id')
-  queryBlogById(id)
+  queryTravelogueById(id)
   queryComments(id) // 加载评论数据
 })
 
 // 获取评论数据
-function queryComments(blogId) {
-  request.get('/tb-blog-comments/list', { params: { blogId } })
+function queryComments(travelogueId) {
+  request.get('/comment/list', { params: { blogId: travelogueId } })
     .then(res => {
       comments.value = buildCommentTree(res.data || [])
     })
@@ -264,10 +264,10 @@ function submitComment() {
     ElMessage.warning('评论内容不能为空')
     return
   }
-  const blogId = blog.value.id
+  const travelogueId = travelogue.value.id
   const userId = user.value.id
-  request.post('/tb-blog-comments', {
-    blogId,
+  request.post('/comment', {
+    blogId: travelogueId,
     userId,
     content: commentContent.value,
     images: commentImages.value.join(','),
@@ -277,7 +277,7 @@ function submitComment() {
     commentContent.value = ''
     commentImages.value = []
     ElMessage.success('评论发表成功')
-    queryComments(blogId)
+    queryComments(travelogueId)
   }).catch(err => ElMessage.error(err))
 }
 
@@ -287,10 +287,10 @@ function submitReply(comment) {
     ElMessage.warning('回复内容不能为空')
     return
   }
-  const blogId = blog.value.id
+  const travelogueId = travelogue.value.id
   const userId = user.value.id
-  request.post('/tb-blog-comments', {
-    blogId,
+  request.post('/comment', {
+    blogId: travelogueId,
     userId,
     content: comment.replyContent,
     images: (comment.replyImages || []).join(','),
@@ -302,7 +302,7 @@ function submitReply(comment) {
     comment.replyImages = []
     comment.showReplyInput = false
     ElMessage.success('回复发表成功')
-    queryComments(blogId)
+    queryComments(travelogueId)
   }).catch(err => ElMessage.error(err))
 }
 
@@ -358,7 +358,7 @@ function handleCommentImageChange(e) {
   const config = {
     headers: { 'Content-Type': 'multipart/form-data;boundary=' + new Date().getTime() }
   }
-  request.post('/upload/blog', formData, config)
+  request.post('/upload/travelogue', formData, config)
     .then(res => commentImages.value.push('/imgs' + res.data))
     .catch(err => ElMessage.error(err))
   e.target.value = ''
@@ -382,7 +382,7 @@ function handleReplyImageChange(e) {
   const config = {
     headers: { 'Content-Type': 'multipart/form-data;boundary=' + new Date().getTime() }
   }
-  request.post('/upload/blog', formData, config)
+  request.post('/upload/travelogue', formData, config)
     .then(res => {
       if (!c.replyImages) c.replyImages = []
       c.replyImages.push('/imgs' + res.data)
@@ -413,19 +413,19 @@ function init() {
 }
 
 function toOtherInfo() {
-  if (blog.value.userId === user.value.id) {
+  if (travelogue.value.userId === user.value.id) {
     router.push('/profile')
   } else {
-    router.push('/user-profile?id=' + blog.value.userId)
+    router.push('/user-profile?id=' + travelogue.value.userId)
   }
 }
 
-function queryBlogById(id) {
-  request.get('/blog/' + id)
+function queryTravelogueById(id) {
+  request.get('/travelogue/' + id)
     .then(res => {
       const data = res.data
       data.images = data.images.split(',')
-      blog.value = data
+      travelogue.value = data
       nextTick(init)
       queryLikeList(id)
       queryLoginUser()
@@ -434,42 +434,42 @@ function queryBlogById(id) {
 }
 
 function queryLikeList(id) {
-  request.get('/blog/likes/' + id)
+  request.get('/travelogue/likes/' + id)
     .then(res => { likes.value = res.data })
     .catch(err => ElMessage.error(err))
 }
 
 function addLike() {
-  const wasLiked = blog.value.isLike
-  blog.value.isLike = !wasLiked
-  blog.value.liked += wasLiked ? -1 : 1
+  const wasLiked = travelogue.value.isLike
+  travelogue.value.isLike = !wasLiked
+  travelogue.value.liked += wasLiked ? -1 : 1
 
-  request.put('/blog/like/' + blog.value.id)
+  request.put('/travelogue/like/' + travelogue.value.id)
     .then(() => {
-      request.get('/blog/' + blog.value.id)
+      request.get('/travelogue/' + travelogue.value.id)
         .then(res => {
           const data = res.data
           data.images = data.images.split(',')
-          blog.value = data
-          queryLikeList(blog.value.id)
+          travelogue.value = data
+          queryLikeList(travelogue.value.id)
         })
         .catch(err => ElMessage.error(err))
     })
     .catch(err => {
-      blog.value.isLike = wasLiked
-      blog.value.liked += wasLiked ? 1 : -1
+      travelogue.value.isLike = wasLiked
+      travelogue.value.liked += wasLiked ? 1 : -1
       ElMessage.error(err)
     })
 }
 
 function isFollowed() {
-  request.get('/follow/or/not/' + blog.value.userId)
+  request.get('/follow/or/not/' + travelogue.value.userId)
     .then(res => { followed.value = res.data })
     .catch(err => ElMessage.error(err))
 }
 
 function follow() {
-  request.put('/follow/' + blog.value.userId + '/' + !followed.value)
+  request.put('/follow/' + travelogue.value.userId + '/' + !followed.value)
     .then(() => {
       ElMessage.success(followed.value ? '已取消关注' : '已关注')
       followed.value = !followed.value
@@ -485,7 +485,7 @@ function queryLoginUser() {
   request.get('/user/me')
     .then(res => {
       user.value = res.data
-      if (user.value.id !== blog.value.userId) {
+      if (user.value.id !== travelogue.value.userId) {
         isFollowed()
       }
     })
@@ -591,7 +591,6 @@ function go(index) {
 </script>
 
 <style scoped>
-/* 样式合并自原 blog-detail.html <style> 内联块 + css/blog-detail.css，body/#app 全局重置不迁移 */
 .page-container {
   /* 本页强调色统一走令牌；soft 是同色的低透明度底（令牌里没有半透明变体），
      用于标签底、图标底这类"淡色块"，避免各处再写散落的 rgba 字面量 */
@@ -608,7 +607,7 @@ function go(index) {
   width: 0;
   background: transparent;
 }
-.blog-info-box {
+.travelogue-info-box {
   position: relative;
   width: 100%;
   height: auto;
@@ -686,7 +685,7 @@ function go(index) {
   transform: scale(0.95);
   background: rgba(142, 202, 230, 0.2);
 }
-.blog-text {
+.travelogue-text {
   padding: var(--wt-space-5) var(--wt-gutter);
   font-size: 15px;
   line-height: 1.7;
@@ -696,7 +695,7 @@ function go(index) {
   word-break: break-word;
   overflow-wrap: anywhere;
 }
-.blog-text img {
+.travelogue-text img {
   width: 100%;
   height: auto;
   margin: 10px 0;
@@ -792,7 +791,7 @@ function go(index) {
    与点赞卡同走 margin-inline 版心；卡片间距统一 --wt-space-4，
    底部预留固定操作栏的高度，避免最后一条评论被遮挡。
    ========================================================================== */
-.blog-comments {
+.travelogue-comments {
   margin: var(--wt-space-4) var(--wt-gutter) var(--wt-page-bottom);
   padding: var(--wt-space-4);
 }
@@ -1154,7 +1153,7 @@ function go(index) {
 /* ---- 窄屏：收紧内边距与图元尺寸 ---- */
 @media (max-width: 480px) {
   .zan-box,
-  .blog-comments {
+  .travelogue-comments {
     padding: var(--wt-space-3);
   }
   .comment-input-box {

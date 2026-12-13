@@ -49,15 +49,15 @@
 
         <!-- 游记 -->
         <el-tab-pane label="游记" name="2" class="profile-page__pane--grid">
-          <ProfileBlogCard
-            v-for="blog in blogs"
-            :key="blog.id"
-            :blog="blog"
+          <ProfileTravelogueCard
+            v-for="travelogue in travelogues"
+            :key="travelogue.id"
+            :travelogue="travelogue"
             @long-press="showDeleteConfirm"
             @delete="showDeleteConfirm"
-            @open="toBlogDetail"
+            @open="toTravelogueDetail"
           />
-          <EmptyState v-if="!blogs.length" text="还没有发布游记">
+          <EmptyState v-if="!travelogues.length" text="还没有发布游记">
             <template #icon>
               <el-icon class="wt-empty__icon"><Tickets /></el-icon>
             </template>
@@ -80,10 +80,10 @@ import EmptyState from '../components/common/EmptyState.vue'
 import ProfileHeader from '../components/profile/ProfileHeader.vue'
 import ProfileIntroCard from '../components/profile/ProfileIntroCard.vue'
 import ProfileOrderCard from '../components/profile/ProfileOrderCard.vue'
-import ProfileBlogCard from '../components/profile/ProfileBlogCard.vue'
+import ProfileTravelogueCard from '../components/profile/ProfileTravelogueCard.vue'
 import { getMe, logout as logoutApi } from '../api/user'
 import { useProfileOrders } from '../composables/useProfileOrders'
-import { useProfileBlogs } from '../composables/useProfileBlogs'
+import { useProfileTravelogues } from '../composables/useProfileTravelogues'
 import { ORDER_TYPE, DEFAULT_AVATAR } from '../constants'
 
 /**
@@ -106,7 +106,7 @@ const {
   removeOrder
 } = useProfileOrders()
 
-const { blogs, load: loadBlogs, remove: removeBlog } = useProfileBlogs()
+const { travelogues, load: loadTravelogues, remove: removeTravelogue } = useProfileTravelogues()
 
 onMounted(() => {
   loadAllOrders()
@@ -120,15 +120,15 @@ async function loadUser() {
       ...res.data,
       icon: res.data.icon ? '' + res.data.icon : DEFAULT_AVATAR
     }
-    loadBlogs()
+    loadTravelogues()
   } catch (e) {
     // 未登录：与原有行为一致，直接回登录页
     router.push('/login')
   }
 }
 
-function toBlogDetail(blog) {
-  router.push('/blog-detail?id=' + blog.id)
+function toTravelogueDetail(travelogue) {
+  router.push('/travelogue-detail?id=' + travelogue.id)
 }
 
 function toEdit() {
@@ -174,7 +174,7 @@ function confirmCancel(order, type) {
     .catch(() => {})
 }
 
-function showDeleteConfirm(blog) {
+function showDeleteConfirm(travelogue) {
   ElMessageBox({
     title: '提示',
     message: '确定要删除这篇游记吗?',
@@ -184,7 +184,7 @@ function showDeleteConfirm(blog) {
     type: 'warning',
     beforeClose: (action, instance, done) => {
       done()
-      if (action === 'confirm') removeBlog(blog.id)
+      if (action === 'confirm') removeTravelogue(travelogue.id)
     }
   }).catch(() => {})
 }

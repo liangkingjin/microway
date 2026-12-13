@@ -134,14 +134,14 @@ const router = useRouter()
 | shop-detail.html | /shop-detail | ShopDetail.vue |
 | shop-list.html | /shop-list | ShopList.vue |
 | publish-select.html | /publish-select | PublishSelect.vue |
-| blog-detail.html | /blog-detail | BlogDetail.vue |
-| blog-edit.html | /blog-edit | BlogEdit.vue |
+| blog-detail.html | /travelogue-detail | TravelogueDetail.vue |
+| blog-edit.html | /travelogue-edit | TravelogueEdit.vue |
 | info.html | /profile | Profile.vue |
 | info-edit.html | /profile-edit | ProfileEdit.vue |
 | other-info.html | /user-profile | UserProfile.vue |
 | TOP.html | /popular-destinations | PopularDestinations.vue |
 | TOP-detail.html | /destination-detail | DestinationDetail.vue |
-| watch.html | /blogs | BlogFeed.vue |
+| watch.html | /travelogues | TravelogueFeed.vue |
 | 旅游清单.html | /travel-plan-list | TravelPlanList.vue |
 | 清单详情.html | /travel-plan-detail | TravelPlanDetail.vue |
 | page1.html | /cherry-blossom-guide | CherryBlossomGuide.vue |

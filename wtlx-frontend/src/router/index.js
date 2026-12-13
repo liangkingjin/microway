@@ -9,9 +9,9 @@ const routes = [
 
   // 首页与内容分发
   { path: '/home', name: 'HomeFeed', component: () => import('../views/HomeFeed.vue'), meta: { title: '微途旅行' } },
-  { path: '/blogs', name: 'BlogFeed', component: () => import('../views/BlogFeed.vue'), meta: { title: '看游记' } },
-  { path: '/blog-detail', name: 'BlogDetail', component: () => import('../views/BlogDetail.vue'), meta: { title: '游记详情' } },
-  { path: '/blog-edit', name: 'BlogEdit', component: () => import('../views/BlogEdit.vue'), meta: { title: '发布游记' } },
+  { path: '/travelogues', name: 'TravelogueFeed', component: () => import('../views/TravelogueFeed.vue'), meta: { title: '看游记' } },
+  { path: '/travelogue-detail', name: 'TravelogueDetail', component: () => import('../views/TravelogueDetail.vue'), meta: { title: '游记详情' } },
+  { path: '/travelogue-edit', name: 'TravelogueEdit', component: () => import('../views/TravelogueEdit.vue'), meta: { title: '发布游记' } },
   { path: '/guides', name: 'GuideList', component: () => import('../views/GuideList.vue'), meta: { title: '找攻略' } },
   { path: '/guide-detail', name: 'GuideDetail', component: () => import('../views/GuideDetail.vue'), meta: { title: '攻略详情' } },
 
@@ -74,7 +74,10 @@ const routes = [
     '/travel-plan': '/travel-plan-list',
     '/travel-list': '/travel-plan-list',
     '/list-detail': '/travel-plan-detail',
-    '/watch': '/blogs'
+    '/blogs': '/travelogues',
+    '/blog-detail': '/travelogue-detail',
+    '/blog-edit': '/travelogue-edit',
+    '/watch': '/travelogues'
   }).map(([from, to]) => ({
     path: from,
     redirect: (route) => ({ path: to, query: route.query, hash: route.hash })

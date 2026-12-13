@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  * RAG 知识库检索工具
  * <p>
  * 将 RAG（Retrieval Augmented Generation，检索增强生成）的检索阶段封装为 Agent 可调用的工具：
- * Agent 需要旅游领域参考时主动调用，从<b>站内已发布的旅游游记与官方攻略</b>中做相似度检索，
+ * Agent 需要旅游领域参考时主动调用，从<b>站内已发布的游记与官方攻略</b>中做相似度检索，
  * 拿回带来源标识的片段，再基于检索结果作答。
  * <p>
  * <b>本工具是前端卡片的唯一生产者</b>：同一次检索同时服务两件事——头部若干条留给模型作上下文，
@@ -51,20 +51,20 @@ public class RagRetrievalTool {
     private RagCardAssembler ragCardAssembler;
 
     /**
-     * 从站内旅游游记与官方攻略中检索与问题相关的内容
+     * 从站内游记与官方攻略中检索与问题相关的内容
      *
      * @param query       用于检索的查询内容，通常是用户的旅游相关问题
      * @param toolContext 框架注入的工具上下文（不进入工具 schema），用于取本轮的卡片出口
      * @return 检索到的内容片段（带来源标题与类型）；未检索到时返回明确提示
      */
-    @Tool(description = "从站内已发布的旅游游记与官方攻略中检索与用户问题相关的内容，覆盖目的地玩法、行程安排、食宿交通等真实经验；需要旅游参考知识时调用本工具")
+    @Tool(description = "从站内已发布的游记与官方攻略中检索与用户问题相关的内容，覆盖目的地玩法、行程安排、食宿交通等真实经验；需要旅游参考知识时调用本工具")
     public String retrieveKnowledge(
             @ToolParam(description = "用于检索的查询内容，通常是用户的旅游相关问题") String query,
             ToolContext toolContext) {
         log.info("RAG 站内检索，query: {}", query);
 
         List<RagHit> hits = ragSearchService.search(query, resolveCandidateTopK(),
-                ragProperties.getSearchThreshold(), List.of(RagDocType.BLOG, RagDocType.GUIDE));
+                ragProperties.getSearchThreshold(), List.of(RagDocType.TRAVELOGUE, RagDocType.GUIDE));
 
         if (hits.isEmpty()) {
             log.info("RAG 未检索到相关内容，query: {}", query);

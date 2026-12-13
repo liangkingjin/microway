@@ -2,11 +2,11 @@ package com.wtlx.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.wtlx.domain.entity.TbBlogComments;
+import com.wtlx.domain.entity.Comment;
 import com.wtlx.domain.entity.User;
-import com.wtlx.mapper.TbBlogCommentsMapper;
+import com.wtlx.mapper.CommentMapper;
 import com.wtlx.mapper.UserMapper;
-import com.wtlx.service.ITbBlogCommentsService;
+import com.wtlx.service.ICommentService;
 import com.wtlx.domain.vo.CommentVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,20 +17,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class TbBlogCommentsServiceImpl extends ServiceImpl<TbBlogCommentsMapper, TbBlogComments> implements ITbBlogCommentsService {
+public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> implements ICommentService {
 
     @Autowired
     private UserMapper userMapper;
 
     @Override
-    public List<CommentVO> listByBlogIdWithUser(Long blogId) {
-        QueryWrapper<TbBlogComments> wrapper = new QueryWrapper<>();
-        wrapper.eq("blog_id", blogId)
+    public List<CommentVO> listByTravelogueId(Long travelogueId) {
+        QueryWrapper<Comment> wrapper = new QueryWrapper<>();
+        wrapper.eq("blog_id", travelogueId)
                 .orderByAsc("create_time");
-        List<TbBlogComments> comments = this.list(wrapper);
+        List<Comment> comments = this.list(wrapper);
 
         List<CommentVO> voList = new ArrayList<>();
-        for (TbBlogComments comment : comments) {
+        for (Comment comment : comments) {
             CommentVO vo = new CommentVO();
             BeanUtils.copyProperties(comment, vo);
             User user = userMapper.selectById(comment.getUserId());
@@ -45,7 +45,7 @@ public class TbBlogCommentsServiceImpl extends ServiceImpl<TbBlogCommentsMapper,
     }
 
     @Override
-    public boolean saveComment(TbBlogComments comment) {
+    public boolean saveComment(Comment comment) {
         comment.setCreateTime(LocalDateTime.now());
         comment.setUpdateTime(LocalDateTime.now());
         comment.setStatus(0);

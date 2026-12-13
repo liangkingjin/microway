@@ -8,7 +8,7 @@ import java.util.List;
 @Data
 @Builder
 /**
- * 分页查询收件箱
+ * 分页查询关注作者的游记
  */
 public class ScrollResult {
     private List<?> list;

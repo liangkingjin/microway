@@ -56,7 +56,7 @@ com.wtlx.controller  com.wtlx.service        com.wtlx.service.impl              
 ### 命名规范（2026-11-05 起）
 
 - **后端**：类名 UpperCamelCase 英文语义化；启动类为 `MicrowayApplication`（与 GitHub 仓库 `microway` 对齐，勿再引入 `WeiTu*` 拼音类名）。包名 `com.wtlx` 与 Maven groupId 属历史缩写，**不改动**。
-- `IXxxService` 是本项目既有分层约定（与 MyBatis-Plus `IService` 配套），保留；`Tb*` 前缀来自数据库 `tb_*` 表名，且前端 `/tb-hotel-order`、`/tb-blog-comments` 等接口依赖该前缀，**不要为"去前缀"改类名或 URL**。
+- `IXxxService` 是本项目既有分层约定（与 MyBatis-Plus `IService` 配套），保留；`Tb*` 前缀来自数据库 `tb_*` 表名，且前端 `/tb-hotel-order` 接口依赖该前缀，**不要为"去前缀"改类名或 URL**。评论模块统一使用 `Comment` 和 `/comment`，兼容旧路径 `/tb-blog-comments`。
 - **前端**：视图/组件文件 PascalCase 多单词语义化，文件名 = 路由 `name`，path 为 kebab-case；禁止拼音缩写（`Gonglue*` / `Jingdian*`）与 `Page1` / `Login2` 式编号。完整新旧对照表见 `wtlx-frontend/README.md` 第八节。
 
 ### 统一响应
@@ -78,7 +78,7 @@ com.wtlx.controller  com.wtlx.service        com.wtlx.service.impl              
 
 - 取当前用户一律 `UserHolder.getUser()`；在排除路径上取会 NPE。
 - 登录返回的 `data` 就是裸 token 字符串。
-- 排除路径（免登录）：`/upload/**`、`/imgs/**`、`/blog/hot`、`/user/code`、`/user/login`、`/guides/**`、`/doc.html`、`/webjars/**`。注意 `MvcConfig` 里 `"//provinces/**"` 多了一个斜杠，provinces 实际**未**被排除。
+- 排除路径（免登录）：`/upload/**`、`/imgs/**`、`/user/code`、`/user/login`、`/guides/**`、`/doc.html`、`/webjars/**`。注意 `MvcConfig` 里 `"//provinces/**"` 多了一个斜杠，provinces 实际**未**被排除。
 - **`/ai/**` 已于 2026-10-16 移出免登录名单**：AI 对话与 `/ai/memory/**` 全部要求登录，可直接 `UserHolder.getUser()`。
   SSE 特殊点只有一个：浏览器原生 `EventSource` 设不了请求头，故 `RefreshTokenInterceptor` 在 `authorization` 头为空时会再读一次 `?token=` 查询参数——两路拿到的是同一个 token，校验逻辑无差别。前端 `ai.js` 的普通 `fetch`（history / cancel）照常带 header。
 
@@ -176,7 +176,7 @@ Vue 3.5 + Vite 6 + Vue Router 4（**hash 模式**）+ Pinia + Element Plus，`<s
 - **`router/index.js` 里有一段 `if (import.meta.env.DEV) return true` 的临时放行**：`npm run dev` 时完全跳过登录校验，生产构建不受影响。预览完需要自行删除。
 - AI 会话列表**没有后端接口**，存在 localStorage 的 `ai_sessions` 里（并兼容迁移旧的单会话 `ai_chat_id`）。
 - 样式令牌在 `src/styles/variables.css`（`--wt-*`）+ `src/styles/common.css`（`.wt-page` / `.wt-card` / `.wt-tabs` 等），组件内不要再写死颜色/间距。页面专属样式一律收进 SFC `<style scoped>`（SPA 防串扰），覆盖 Element Plus 内部类用 `:deep()`。
-- AI 页的消息区由 `components/chat/ThinkingPanel.vue`（思考折叠面板）和 `components/chat/BlogCardGrid.vue`（参考来源横条，空数组不渲染）组成。**卡片挂在回答气泡内部**（与正文同处 `.bubble.ai-bubble`），靠一条细分隔线分区——因此正文必须单独放在 `.bubble-content` 里用 `v-html` 渲染，卡片作为兄弟节点，不能把 `v-html` 直接挂在气泡上（`v-html` 会覆盖子节点）。`renderMarkdown` 会在渲染前剔除模型偶发的空白代码围栏，否则 `pre` 的深色底会渲染成一块空黑块。
+- AI 页的消息区由 `components/chat/ThinkingPanel.vue`（思考折叠面板）和 `components/chat/ChatCardGrid.vue`（参考来源横条，空数组不渲染）组成。**卡片挂在回答气泡内部**（与正文同处 `.bubble.ai-bubble`），靠一条细分隔线分区——因此正文必须单独放在 `.bubble-content` 里用 `v-html` 渲染，卡片作为兄弟节点，不能把 `v-html` 直接挂在气泡上（`v-html` 会覆盖子节点）。`renderMarkdown` 会在渲染前剔除模型偶发的空白代码围栏，否则 `pre` 的深色底会渲染成一块空黑块。
 
 ## 其他
 
