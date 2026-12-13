@@ -2,10 +2,10 @@ package com.wtlx.controller;
 
 
 import cn.hutool.core.bean.BeanUtil;
-import com.wtlx.domain.entity.dto.LoginFormDTO;
-import com.wtlx.domain.entity.dto.Result;
-import com.wtlx.domain.entity.dto.UserDTO;
-import com.wtlx.domain.entity.dto.UserUpdateDTO;
+import com.wtlx.domain.dto.LoginFormDTO;
+import com.wtlx.domain.dto.Result;
+import com.wtlx.domain.dto.UserDTO;
+import com.wtlx.domain.dto.UserUpdateDTO;
 import com.wtlx.domain.entity.User;
 import com.wtlx.domain.entity.UserInfo;
 import com.wtlx.service.IUserInfoService;

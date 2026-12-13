@@ -1,6 +1,6 @@
 package com.wtlx.controller;
 
-import com.wtlx.domain.entity.dto.Result;
+import com.wtlx.domain.dto.Result;
 import com.wtlx.service.UserMemoryService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

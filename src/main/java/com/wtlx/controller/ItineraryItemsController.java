@@ -1,7 +1,7 @@
 package com.wtlx.controller;
 
 
-import com.wtlx.domain.entity.dto.Result;
+import com.wtlx.domain.dto.Result;
 import com.wtlx.domain.entity.ItineraryItems;
 import com.wtlx.service.IItineraryItemsService;
 import io.swagger.annotations.Api;

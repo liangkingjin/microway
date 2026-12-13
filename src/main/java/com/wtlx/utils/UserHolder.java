@@ -1,6 +1,6 @@
 package com.wtlx.utils;
 
-import com.wtlx.domain.entity.dto.UserDTO;
+import com.wtlx.domain.dto.UserDTO;
 
 public class UserHolder {
     private static final ThreadLocal<UserDTO> tl = new ThreadLocal<>();

@@ -1,6 +1,6 @@
 package com.wtlx.service.impl;
 
-import com.wtlx.domain.entity.conversation.ConversationMessage;
+import com.wtlx.domain.conversation.ConversationMessage;
 import com.wtlx.service.SummaryCompressor;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;

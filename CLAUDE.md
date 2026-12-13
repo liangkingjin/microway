@@ -10,7 +10,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | --- | --- |
 | 仓库根 | Spring Boot 3.5.10 / Java 21 后端，端口 **9528**。业务 CRUD + 已收口的 TripAgent AI 能力 |
 | `wtlx-frontend/` | Vue 3 + Vite 6 SPA（34 个业务页 + 404），开发端口 5173 |
-| `image-search-mcp-server/` | 只有一个**预构建 fat jar**（无源码、未纳入 git、`target/` 被忽略），供 MCP 图片检索使用。全新 clone 后该 jar 不存在，MCP 启动会失败 |
 
 代码注释、提交信息、设计文档全部为中文。新增代码请沿用中文注释；实体类保留 `@author 金小梁` 头注释风格。
 
@@ -46,7 +45,7 @@ npm run build    # 产出 dist/，交由 nginx 静态托管（hash 路由，零 
 
 ```
 Controller → IXxxService(extends IService) → XxxServiceImpl(extends ServiceImpl) → XxxMapper(extends BaseMapper) → MySQL
-com.wtlx.controller  com.wtlx.service        com.wtlx.service.impl                  com.wtlx.repository.mapper
+com.wtlx.controller  com.wtlx.service        com.wtlx.service.impl                  com.wtlx.mapper
 ```
 
 - 业务逻辑**通常写在 ServiceImpl 里并直接返回 `Result`**，Controller 只做转发（如 `ScenicSpotsServiceImpl.listAll()`）。这是本项目的主流写法，不要"顺手"重构成 Controller 组装。
@@ -62,7 +61,7 @@ com.wtlx.controller  com.wtlx.service        com.wtlx.service.impl              
 
 ### 统一响应
 
-`com.wtlx.domain.entity.dto.Result` —— 字段就四个：`Boolean success` / `String errorMsg` / `Object data` / `Long total`。
+`com.wtlx.domain.dto.Result` —— 字段就四个：`Boolean success` / `String errorMsg` / `Object data` / `Long total`。
 
 - **没有 `code` 字段，也不用 HTTP 状态码表达错误**：失败一律 `Result.fail(msg)` + HTTP 200。
 - 无返回值用 `Result.ok()`；查不到记录也返回 `Result.ok()`（不是 404）。
@@ -168,7 +167,7 @@ GET /ai/react/trip/chat?message=&threadId=&requestId=   (SSE, **要求登录**)
 
 ### MCP
 
-`mcp-servers.json`（`spring.ai.mcp.client.stdio.servers-configuration`）配了两个 stdio server：`baidu-map`（npx）和 `yu-image-search-mcp-server`（`java -jar image-search-mcp-server/target/...jar`）。**jar 路径是相对路径**，所以 JVM 工作目录必须是仓库根，否则 MCP 起不来。
+Spring AI 通过 `spring.ai.mcp.client.stdio.servers-configuration` 读取 `mcp-servers.json`，并通过 `npx.cmd` 启动百度地图 MCP 服务 `baidu-map`。
 
 ## 前端架构（`wtlx-frontend/`）
 

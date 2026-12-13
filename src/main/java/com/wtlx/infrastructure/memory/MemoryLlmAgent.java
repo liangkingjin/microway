@@ -2,11 +2,11 @@ package com.wtlx.infrastructure.memory;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.wtlx.domain.entity.conversation.ConversationMessage;
-import com.wtlx.domain.entity.memory.MemoryCandidate;
-import com.wtlx.domain.entity.memory.ScoredMemory;
-import com.wtlx.domain.entity.memory.enums.MemoryDecision;
-import com.wtlx.domain.entity.memory.enums.MemoryType;
+import com.wtlx.domain.conversation.ConversationMessage;
+import com.wtlx.domain.memory.MemoryCandidate;
+import com.wtlx.domain.memory.ScoredMemory;
+import com.wtlx.domain.memory.enums.MemoryDecision;
+import com.wtlx.domain.memory.enums.MemoryType;
 import com.wtlx.infrastructure.memory.config.MemoryProperties;
 import com.wtlx.infrastructure.memory.support.JsonTexts;
 import com.wtlx.infrastructure.memory.support.LlmCalls;

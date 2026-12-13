@@ -1,9 +1,9 @@
 package com.wtlx.service.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.wtlx.domain.entity.conversation.ConversationMessage;
-import com.wtlx.domain.entity.conversation.enums.MessageRole;
-import com.wtlx.domain.entity.dto.ai.TripCardVO;
+import com.wtlx.domain.conversation.ConversationMessage;
+import com.wtlx.domain.conversation.enums.MessageRole;
+import com.wtlx.domain.vo.TripCardVO;
 import com.wtlx.infrastructure.cancel.GenerationCancelService;
 import com.wtlx.service.AiChatService;
 import com.wtlx.service.ConversationMemoryService;

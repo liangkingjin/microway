@@ -1,6 +1,6 @@
 package com.wtlx.infrastructure.memory.context;
 
-import com.wtlx.domain.entity.memory.MemoryHit;
+import com.wtlx.domain.memory.MemoryHit;
 import com.wtlx.infrastructure.memory.config.MemoryProperties;
 import com.wtlx.infrastructure.memory.retrieval.MemoryRetrievalService;
 import jakarta.annotation.Resource;

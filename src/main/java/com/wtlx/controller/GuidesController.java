@@ -1,7 +1,7 @@
 package com.wtlx.controller;
 
 
-import com.wtlx.domain.entity.dto.Result;
+import com.wtlx.domain.dto.Result;
 import com.wtlx.domain.entity.Guides;
 import com.wtlx.service.IGuidesService;
 import com.wtlx.service.impl.GuidesServiceImpl;

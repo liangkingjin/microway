@@ -1,17 +1,17 @@
 package com.wtlx.infrastructure.memory.merge;
 
 import com.google.common.util.concurrent.Striped;
-import com.wtlx.domain.entity.memory.MemoryCandidate;
-import com.wtlx.domain.entity.memory.ScoredMemory;
-import com.wtlx.domain.entity.memory.UserMemory;
-import com.wtlx.domain.entity.memory.enums.MemoryDecision;
-import com.wtlx.domain.entity.memory.enums.MemoryStatus;
+import com.wtlx.domain.memory.MemoryCandidate;
+import com.wtlx.domain.memory.ScoredMemory;
+import com.wtlx.domain.memory.UserMemory;
+import com.wtlx.domain.memory.enums.MemoryDecision;
+import com.wtlx.domain.memory.enums.MemoryStatus;
 import com.wtlx.infrastructure.memory.MemoryLlmAgent;
 import com.wtlx.infrastructure.memory.config.MemoryProperties;
 import com.wtlx.infrastructure.memory.embedding.MemoryEmbeddingService;
 import com.wtlx.infrastructure.memory.support.MemoryConstants;
 import com.wtlx.infrastructure.memory.support.MemoryNormalizer;
-import com.wtlx.repository.mapper.UserMemoryMapper;
+import com.wtlx.mapper.UserMemoryMapper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;

@@ -2,13 +2,13 @@ package com.wtlx.infrastructure.memory.extraction;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import com.wtlx.domain.entity.conversation.ConversationMessage;
-import com.wtlx.domain.entity.memory.MemoryCandidate;
+import com.wtlx.domain.conversation.ConversationMessage;
+import com.wtlx.domain.memory.MemoryCandidate;
 import com.wtlx.infrastructure.memory.MemoryLlmAgent;
 import com.wtlx.infrastructure.memory.config.MemoryProperties;
 import com.wtlx.infrastructure.memory.merge.MemoryMergeService;
 import com.wtlx.infrastructure.memory.support.MemoryNormalizer;
-import com.wtlx.repository.mapper.MemoryExtractionMapper;
+import com.wtlx.mapper.MemoryExtractionMapper;
 import com.wtlx.service.ConversationMemoryService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;

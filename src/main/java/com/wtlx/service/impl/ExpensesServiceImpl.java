@@ -1,8 +1,8 @@
 package com.wtlx.service.impl;
 
-import com.wtlx.domain.entity.dto.Result;
+import com.wtlx.domain.dto.Result;
 import com.wtlx.domain.entity.Expenses;
-import com.wtlx.repository.mapper.ExpensesMapper;
+import com.wtlx.mapper.ExpensesMapper;
 import com.wtlx.service.IExpensesService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.wtlx.service.ITravelPlansService;

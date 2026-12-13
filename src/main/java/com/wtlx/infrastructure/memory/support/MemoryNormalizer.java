@@ -1,6 +1,6 @@
 package com.wtlx.infrastructure.memory.support;
 
-import com.wtlx.domain.entity.memory.enums.MemoryType;
+import com.wtlx.domain.memory.enums.MemoryType;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;

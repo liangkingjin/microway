@@ -2,7 +2,7 @@ package com.wtlx.infrastructure.rag.generation;
 
 import com.wtlx.infrastructure.rag.retriever.RagHit;
 import com.wtlx.domain.entity.User;
-import com.wtlx.domain.entity.dto.ai.TripCardVO;
+import com.wtlx.domain.vo.TripCardVO;
 import com.wtlx.service.IUserService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;

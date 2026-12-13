@@ -1,12 +1,12 @@
 package com.wtlx.infrastructure.memory.retrieval;
 
-import com.wtlx.domain.entity.memory.MemoryHit;
-import com.wtlx.domain.entity.memory.ScoredMemory;
-import com.wtlx.domain.entity.memory.UserMemory;
-import com.wtlx.domain.entity.memory.enums.MemoryType;
+import com.wtlx.domain.memory.MemoryHit;
+import com.wtlx.domain.memory.ScoredMemory;
+import com.wtlx.domain.memory.UserMemory;
+import com.wtlx.domain.memory.enums.MemoryType;
 import com.wtlx.infrastructure.memory.config.MemoryProperties;
 import com.wtlx.infrastructure.memory.embedding.MemoryEmbeddingService;
-import com.wtlx.repository.mapper.UserMemoryMapper;
+import com.wtlx.mapper.UserMemoryMapper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

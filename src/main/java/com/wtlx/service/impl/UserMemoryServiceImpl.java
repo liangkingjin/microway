@@ -1,14 +1,14 @@
 package com.wtlx.service.impl;
 
-import com.wtlx.domain.entity.conversation.ConversationMessage;
-import com.wtlx.domain.entity.conversation.ConversationSummary;
-import com.wtlx.domain.entity.memory.MemoryHit;
-import com.wtlx.domain.entity.memory.MemoryOverviewVO;
-import com.wtlx.domain.entity.memory.UserMemory;
+import com.wtlx.domain.conversation.ConversationMessage;
+import com.wtlx.domain.conversation.ConversationSummary;
+import com.wtlx.domain.memory.MemoryHit;
+import com.wtlx.domain.vo.MemoryOverviewVO;
+import com.wtlx.domain.memory.UserMemory;
 import com.wtlx.infrastructure.memory.retrieval.MemoryRetrievalService;
-import com.wtlx.repository.mapper.ConversationMessageMapper;
-import com.wtlx.repository.mapper.ConversationSummaryMapper;
-import com.wtlx.repository.mapper.UserMemoryMapper;
+import com.wtlx.mapper.ConversationMessageMapper;
+import com.wtlx.mapper.ConversationSummaryMapper;
+import com.wtlx.mapper.UserMemoryMapper;
 import com.wtlx.service.ConversationMemoryService;
 import com.wtlx.service.UserMemoryService;
 import com.wtlx.utils.UserHolder;

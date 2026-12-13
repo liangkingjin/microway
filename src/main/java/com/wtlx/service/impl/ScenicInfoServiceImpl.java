@@ -3,7 +3,7 @@ package com.wtlx.service.impl;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wtlx.domain.entity.ScenicSpots;
-import com.wtlx.domain.entity.dto.ai.ScenicInfoVO;
+import com.wtlx.domain.vo.ScenicInfoVO;
 import com.wtlx.infrastructure.memory.support.LlmCalls;
 import com.wtlx.infrastructure.rag.retriever.RagHit;
 import com.wtlx.infrastructure.rag.retriever.RagSearchService;

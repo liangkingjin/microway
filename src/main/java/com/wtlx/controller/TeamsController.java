@@ -1,7 +1,7 @@
 package com.wtlx.controller;
 
 
-import com.wtlx.domain.entity.dto.Result;
+import com.wtlx.domain.dto.Result;
 import com.wtlx.domain.entity.Teams;
 import com.wtlx.service.ITeamsService;
 import com.wtlx.utils.UserHolder;

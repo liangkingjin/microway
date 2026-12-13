@@ -1,7 +1,7 @@
 package com.wtlx.controller;
 
-import com.wtlx.domain.entity.dto.Result;
-import com.wtlx.domain.entity.dto.ai.ScenicInfoVO;
+import com.wtlx.domain.dto.Result;
+import com.wtlx.domain.vo.ScenicInfoVO;
 import com.wtlx.service.IScenicInfoService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.DeleteMapping;

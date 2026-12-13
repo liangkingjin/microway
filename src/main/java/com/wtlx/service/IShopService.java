@@ -1,7 +1,7 @@
 package com.wtlx.service;
 
-import com.wtlx.domain.entity.dto.Result;
-import com.wtlx.domain.entity.dto.SearchParams;
+import com.wtlx.domain.dto.Result;
+import com.wtlx.domain.dto.SearchParams;
 import com.wtlx.domain.entity.Shop;
 import com.baomidou.mybatisplus.extension.service.IService;
 

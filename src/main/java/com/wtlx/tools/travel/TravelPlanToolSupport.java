@@ -6,7 +6,7 @@ import com.wtlx.domain.entity.Expenses;
 import com.wtlx.domain.entity.ItineraryItems;
 import com.wtlx.domain.entity.LuggageItems;
 import com.wtlx.domain.entity.TravelPlans;
-import com.wtlx.domain.entity.dto.ai.TripCardVO;
+import com.wtlx.domain.vo.TripCardVO;
 import com.wtlx.infrastructure.memory.support.MemoryConstants;
 import com.wtlx.infrastructure.rag.generation.CardSink;
 import com.wtlx.service.IExpensesService;

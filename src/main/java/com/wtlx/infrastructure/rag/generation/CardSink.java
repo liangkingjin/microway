@@ -1,6 +1,6 @@
 package com.wtlx.infrastructure.rag.generation;
 
-import com.wtlx.domain.entity.dto.ai.TripCardVO;
+import com.wtlx.domain.vo.TripCardVO;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;

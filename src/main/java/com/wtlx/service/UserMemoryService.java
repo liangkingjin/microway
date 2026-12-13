@@ -1,7 +1,7 @@
 package com.wtlx.service;
 
-import com.wtlx.domain.entity.memory.MemoryOverviewVO;
-import com.wtlx.domain.entity.memory.UserMemory;
+import com.wtlx.domain.vo.MemoryOverviewVO;
+import com.wtlx.domain.memory.UserMemory;
 
 import java.util.List;
 import java.util.Map;

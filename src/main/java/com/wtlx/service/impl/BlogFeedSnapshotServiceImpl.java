@@ -3,7 +3,7 @@ package com.wtlx.service.impl;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.wtlx.domain.entity.Blog;
-import com.wtlx.repository.mapper.BlogMapper;
+import com.wtlx.mapper.BlogMapper;
 import com.wtlx.service.IBlogFeedSnapshotService;
 import com.wtlx.utils.FeedConstants;
 import com.wtlx.utils.RedisConstants;

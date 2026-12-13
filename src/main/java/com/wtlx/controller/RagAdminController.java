@@ -2,8 +2,8 @@ package com.wtlx.controller;
 
 import com.wtlx.infrastructure.rag.RagDocType;
 import com.wtlx.domain.entity.RagSourceIndex;
-import com.wtlx.domain.entity.dto.Result;
-import com.wtlx.repository.mapper.RagSourceIndexMapper;
+import com.wtlx.domain.dto.Result;
+import com.wtlx.mapper.RagSourceIndexMapper;
 import com.wtlx.infrastructure.rag.retriever.RagHit;
 import com.wtlx.infrastructure.rag.loader.RagIndexService;
 import com.wtlx.infrastructure.rag.config.RagProperties;

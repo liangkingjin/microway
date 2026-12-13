@@ -1,10 +1,10 @@
 package com.wtlx.service.impl;
 
-import com.wtlx.domain.entity.conversation.ConversationMessage;
-import com.wtlx.domain.entity.conversation.ConversationSummary;
-import com.wtlx.domain.entity.conversation.enums.MessageRole;
-import com.wtlx.repository.mapper.ConversationMessageMapper;
-import com.wtlx.repository.mapper.ConversationSummaryMapper;
+import com.wtlx.domain.conversation.ConversationMessage;
+import com.wtlx.domain.conversation.ConversationSummary;
+import com.wtlx.domain.conversation.enums.MessageRole;
+import com.wtlx.mapper.ConversationMessageMapper;
+import com.wtlx.mapper.ConversationSummaryMapper;
 import com.wtlx.service.ConversationMemoryService;
 import com.wtlx.service.SummaryCompressor;
 import jakarta.annotation.Resource;

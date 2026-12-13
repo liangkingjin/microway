@@ -2,7 +2,7 @@ package com.wtlx.infrastructure.agent;
 
 import com.alibaba.cloud.ai.graph.streaming.OutputType;
 import com.alibaba.cloud.ai.graph.streaming.StreamingOutput;
-import com.wtlx.domain.entity.dto.ai.ThinkingStepVO;
+import com.wtlx.domain.vo.ThinkingStepVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;

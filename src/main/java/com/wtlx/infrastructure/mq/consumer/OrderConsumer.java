@@ -2,7 +2,7 @@ package com.wtlx.infrastructure.mq.consumer;
 
 import com.wtlx.infrastructure.mq.message.OrderMessage;
 import com.wtlx.domain.entity.Orders;
-import com.wtlx.repository.mapper.OrdersMapper;
+import com.wtlx.mapper.OrdersMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;

@@ -1,7 +1,7 @@
 package com.wtlx.infrastructure.rag.adapter;
 
 import com.alibaba.cloud.ai.graph.agent.tools.ToolContextHelper;
-import com.wtlx.domain.entity.dto.ai.TripCardVO;
+import com.wtlx.domain.vo.TripCardVO;
 import com.wtlx.infrastructure.rag.RagDocType;
 import com.wtlx.infrastructure.rag.config.RagProperties;
 import com.wtlx.infrastructure.rag.generation.CardSink;

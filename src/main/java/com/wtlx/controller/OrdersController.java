@@ -1,7 +1,7 @@
 package com.wtlx.controller;
 
 
-import com.wtlx.domain.entity.dto.Result;
+import com.wtlx.domain.dto.Result;
 import com.wtlx.domain.entity.Orders;
 import com.wtlx.service.IOrdersService;
 import io.swagger.annotations.Api;

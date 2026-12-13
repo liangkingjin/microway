@@ -1,11 +1,11 @@
 package com.wtlx.controller;
 
-import com.wtlx.domain.entity.dto.Result;
+import com.wtlx.domain.dto.Result;
 import com.wtlx.domain.entity.TbBlogComments;
 import com.wtlx.service.ILikedService;
 import com.wtlx.service.ITbBlogCommentsService;
 import com.wtlx.utils.UserHolder;
-import com.wtlx.domain.entity.vo.CommentVO;
+import com.wtlx.domain.vo.CommentVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,6 +1,6 @@
 package com.wtlx.service.impl;
 
-import com.wtlx.repository.mapper.BlogMapper;
+import com.wtlx.mapper.BlogMapper;
 import com.wtlx.service.IThumbsUpRecordService;
 import com.wtlx.service.ILikedService;
 import com.wtlx.service.ITbBlogCommentsService;

@@ -1,6 +1,6 @@
 package com.wtlx.infrastructure.memory.support;
 
-import com.wtlx.domain.entity.memory.enums.MemoryType;
+import com.wtlx.domain.memory.enums.MemoryType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

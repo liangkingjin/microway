@@ -1,7 +1,7 @@
 package com.wtlx.service;
 
-import com.wtlx.domain.entity.dto.Result;
-import com.wtlx.domain.entity.dto.TeamJoinRequest;
+import com.wtlx.domain.dto.Result;
+import com.wtlx.domain.dto.TeamJoinRequest;
 import com.wtlx.domain.entity.TeamMembers;
 import com.baomidou.mybatisplus.extension.service.IService;
 

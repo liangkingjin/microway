@@ -2,7 +2,7 @@ package com.wtlx.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.wtlx.domain.entity.TbBlogComments;
-import com.wtlx.domain.entity.vo.CommentVO;
+import com.wtlx.domain.vo.CommentVO;
 
 import java.util.List;
 

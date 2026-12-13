@@ -1,6 +1,6 @@
 package com.wtlx.service;
 
-import com.wtlx.domain.entity.dto.Result;
+import com.wtlx.domain.dto.Result;
 import com.wtlx.domain.entity.TbHotelRoom;
 import com.baomidou.mybatisplus.extension.service.IService;
 

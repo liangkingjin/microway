@@ -1,7 +1,7 @@
 package com.wtlx.service;
 
-import com.wtlx.domain.entity.dto.Result;
-import com.wtlx.domain.entity.dto.ScenicSpotQuery;
+import com.wtlx.domain.dto.Result;
+import com.wtlx.domain.dto.ScenicSpotQuery;
 import com.wtlx.domain.entity.ScenicSpots;
 import com.baomidou.mybatisplus.extension.service.IService;
 

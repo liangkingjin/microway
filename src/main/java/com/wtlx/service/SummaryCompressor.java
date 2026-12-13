@@ -1,6 +1,6 @@
 package com.wtlx.service;
 
-import com.wtlx.domain.entity.conversation.ConversationMessage;
+import com.wtlx.domain.conversation.ConversationMessage;
 
 import java.util.List;
 
