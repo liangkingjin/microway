@@ -27,7 +27,7 @@ import reactor.core.Disposable;
 import reactor.core.publisher.SignalType;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -36,6 +36,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -50,7 +51,7 @@ import java.util.concurrent.atomic.AtomicReference;
  *     <li>{@code event: cards}    — 关联游记 / 攻略卡片，JSON 数组；由 RAG 工具检索产出，
  *                                   工具未被调用或未命中则不发。发的是全量集合，覆盖语义</li>
  *     <li>{@code event: done}     — 正常结束，JSON，携带 content / cards / thinking</li>
- *     <li>{@code event: cancelled}— 被取消（用户停止 / 断开 / 新流挤占），JSON，携带已生成部分</li>
+ *     <li>{@code event: cancelled}— 被取消（用户停止 / 新流挤占），JSON，携带已生成部分</li>
  *     <li>{@code event: error}    — 异常信息</li>
  * </ul>
  * 取消机制（多实例）：
@@ -76,7 +77,7 @@ public class TripAgentServiceImpl implements TripAgentService {
     private static final long CANCEL_CHECK_INTERVAL_MS = 2000L;
 
     /**
-     * SSE 心跳间隔：保持连接活跃，并在客户端断开时尽快触发取消
+     * SSE 心跳间隔：保持连接活跃，并及时感知客户端断开
      */
     private static final long HEARTBEAT_INTERVAL_MS = 15000L;
 
@@ -113,27 +114,13 @@ public class TripAgentServiceImpl implements TripAgentService {
     public SseEmitter chatStream(String message, String threadId, String requestId, Long userId) {
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT);
         String conversationId = "react_agent_" + threadId;
-        // 长期记忆作用域：登录用户跨会话共享同一份画像；为 null 时只启用会话内短期记忆
-        Long memoryUserId = userId;
 
         // 1. 新流挤掉同会话的旧流（用户连点时旧流可能在别的实例上，走 Redis 活跃表）
         cancelService.cancelStaleByThreadId(threadId, requestId);
 
-        // 2. 登记取消句柄：取消动作 = 置标记 + dispose 掉 Flux 订阅
-        AtomicBoolean cancelled = new AtomicBoolean(false);
-        // 连接是否已断开（用户切页面 / 关标签页）。断开不代表"不要这个答案"：
-        // 生成继续，结果照常落库，用户重新进入会话就能看到完整回复。
-        // 真正的"停止生成"由前端显式调 POST /ai/react/cancel 触发，与本标记无关。
+        // 2. 登记生成任务。断开连接只停止推送，显式取消才中断生成。
         AtomicBoolean clientGone = new AtomicBoolean(false);
-        AtomicReference<Disposable> disposableRef = new AtomicReference<>();
         GenerationHandle handle = new GenerationHandle(requestId, threadId);
-        handle.bindCancelAction(() -> {
-            cancelled.set(true);
-            Disposable disposable = disposableRef.get();
-            if (disposable != null && !disposable.isDisposed()) {
-                disposable.dispose();
-            }
-        });
         generationRegistry.register(handle);
         cancelService.markActive(threadId, requestId);
 
@@ -144,7 +131,7 @@ public class TripAgentServiceImpl implements TripAgentService {
 
         // 4. 心跳：既保活，也能在没有文本产出时尽快感知断开
         ScheduledFuture<?> heartbeat = heartbeatExecutor.scheduleAtFixedRate(() -> {
-            if (cancelled.get() || clientGone.get()) {
+            if (handle.isCancelled() || clientGone.get()) {
                 return;
             }
             try {
@@ -156,42 +143,38 @@ public class TripAgentServiceImpl implements TripAgentService {
 
         CompletableFuture.runAsync(() -> {
             StringBuilder answer = new StringBuilder();
-            List<ThinkingStepVO> steps = new ArrayList<>();
-            Map<Integer, ThinkingStepVO> stepIndex = new HashMap<>();
-            AtomicReference<SignalType> signalRef = new AtomicReference<>();
-            // 卡片出口：RAG 工具执行在 Reactor 线程上够不到本请求的 SseEmitter，
-            // 故把出口挂到 RunnableConfig 的 metadata 上随请求下发给工具。
-            // 回调收到的是去重后的全量集合，cards 事件是覆盖语义，重复发送即幂等更新
+            Map<Integer, ThinkingStepVO> steps = new LinkedHashMap<>();
+            Map<Integer, StringBuilder> reasoning = new LinkedHashMap<>();
+            // 工具每次更新都推送本轮完整的卡片列表，前端直接覆盖。
             CardSink cardSink = new CardSink(full -> sendJson(emitter, "cards", full));
-            try {
-                ConversationContextHolder.setConversationId(conversationId);
-                // 用户消息先落库：即使本轮生成被取消或失败，问题本身也不该在会话里消失
-                try {
-                    memoryService.appendUserMessage(conversationId, message);
-                } catch (Exception e) {
-                    log.warn("用户消息落库失败, conversationId: {}", conversationId, e);
-                }
 
+            // 先保存提问，即使写入失败也继续生成。
+            ConversationContextHolder.setConversationId(conversationId);
+            try {
+                memoryService.appendUserMessage(conversationId, message);
+            } catch (Exception e) {
+                log.warn("用户消息落库失败, conversationId: {}", conversationId, e);
+            }
+
+            AtomicReference<Throwable> failure = new AtomicReference<>();
+            AtomicReference<SignalType> signal = new AtomicReference<>();
+            try {
                 RunnableConfig config = RunnableConfig.builder()
                         .threadId(threadId)
-                        // 流式执行跑在 Reactor 线程，ThreadLocal 传不过去，故同时放进元数据。
-                        // 短期记忆（conversationId）与长期记忆（userId）走同一条通道：
-                        // 前者由记忆拦截器消费，后者由长期记忆拦截器与召回工具消费
+                        // 工具和记忆拦截器可能在其他线程执行，随请求传递上下文。
                         .addMetadata(ConversationMemoryInterceptor.CONVERSATION_ID_KEY, conversationId)
                         .addMetadata(CardSink.METADATA_KEY, cardSink)
-                        .addMetadata(MemoryConstants.USER_ID_METADATA, memoryUserId)
+                        .addMetadata(MemoryConstants.USER_ID_METADATA, userId)
                         .build();
 
                 StreamEventRouter router = new StreamEventRouter(new StreamEventRouter.StreamSink() {
                     @Override
                     public void onThinking(ThinkingStepVO step) {
-                        ThinkingStepVO existed = stepIndex.get(step.getSeq());
-                        if (existed == null) {
-                            steps.add(step);
-                            stepIndex.put(step.getSeq(), step);
+                        // 推理逐段追加，工具步骤按序号覆盖。
+                        if (Boolean.TRUE.equals(step.getAppend())) {
+                            reasoning.computeIfAbsent(step.getSeq(), key -> new StringBuilder()).append(step.getText());
                         } else {
-                            existed.setLabel(step.getLabel());
-                            existed.setText(step.getText());
+                            steps.put(step.getSeq(), step);
                         }
                         sendJson(emitter, "thinking", step);
                     }
@@ -206,17 +189,13 @@ public class TripAgentServiceImpl implements TripAgentService {
                     }
                 });
 
+                // 订阅可能异步执行，等流结束后再汇总正文和思考步骤。
                 CountDownLatch finishLatch = new CountDownLatch(1);
                 long[] lastCheckAt = {System.currentTimeMillis()};
-                AtomicReference<Throwable> failureRef = new AtomicReference<>();
-                // 流内抛出的取消异常会被 Reactor 转成 ON_ERROR 信号，doFinally 拿不到 CANCEL，
-                // 故单独记一个标记，供终态判断使用——否则"用户主动停止"会被当成功收尾发 done
-                AtomicBoolean cancelledByStream = new AtomicBoolean(false);
-
                 Disposable disposable = tripReactAgent.stream(message, config)
                         .doOnNext(output -> {
                             // 已被取消：抛异常中断 Flux，Reactor 会取消上游、关闭模型流
-                            if (cancelled.get()) {
+                            if (handle.isCancelled()) {
                                 throw new GenerationCancelledException(requestId);
                             }
                             // 兜底：低频检查 Redis 标记，覆盖 Pub/Sub 丢消息的情况
@@ -224,91 +203,60 @@ public class TripAgentServiceImpl implements TripAgentService {
                             if (now - lastCheckAt[0] >= CANCEL_CHECK_INTERVAL_MS) {
                                 lastCheckAt[0] = now;
                                 if (cancelService.isMarked(requestId)) {
-                                    cancelled.set(true);
                                     throw new GenerationCancelledException(requestId);
                                 }
                             }
                             router.accept(output);
                         })
-                        .doFinally(signal -> {
-                            signalRef.set(signal);
+                        // 取消订阅不会触发 onComplete，统一在 doFinally 唤醒等待线程。
+                        .doFinally(result -> {
+                            signal.set(result);
                             finishLatch.countDown();
                         })
-                        .subscribe(
-                                output -> {
-                                },
-                                error -> {
-                                    // 流内部报错（模型调用失败、工具异常等）必须记下来：
-                                    // 否则会走到 done 分支，前端只收到空正文，看不到任何错误提示。
-                                    // 取消属于预期行为，不算失败，但要单独记住以便终态判定。
-                                    if (isCancellation(error)) {
-                                        cancelledByStream.set(true);
-                                    } else {
-                                        failureRef.set(error);
-                                        log.error("ReactAgent 流式执行异常, requestId: {}", requestId, error);
-                                    }
-                                },
-                                finishLatch::countDown
-                        );
-                // 订阅句柄：外部取消时直接 dispose，由 Reactor 关闭模型侧流式连接
-                disposableRef.set(disposable);
+                        .subscribe(null, failure::set);
+                // 即使用户在订阅建立前点了停止，绑定时也会立即执行取消。
+                handle.bindCancelAction(disposable::dispose);
 
-                // subscribe 是异步的，这里等流结束再收尾（与原先 blockLast 的阻塞行为一致）
-                finishLatch.await(SSE_TIMEOUT, TimeUnit.MILLISECONDS);
+                if (!finishLatch.await(SSE_TIMEOUT, TimeUnit.MILLISECONDS)) {
+                    disposable.dispose();
+                    throw new TimeoutException("生成超时");
+                }
+                // 输出解析器暂存的末尾文本，补齐尚未结束的工具步骤。
                 router.finish();
-
-                // 取卡片出口的合并全集：工具侧检索产出的卡片随 done / cancelled 返回并落库
-                TripAnswerVO payload = buildPayload(answer.toString(), steps, cardSink.snapshot());
-
-                if (failureRef.get() != null) {
-                    // 生成失败：明确告知前端，而不是让前端收一个空正文的 done
-                    String reason = failureRef.get().getMessage();
-                    log.error("本轮生成失败, threadId: {}, requestId: {}", threadId, requestId);
-                    send(emitter, "error", "生成失败: " + (reason == null ? "未知错误" : reason));
-                } else if (signalRef.get() == SignalType.CANCEL || cancelledByStream.get()) {
-                    log.info("生成已取消, threadId: {}, requestId: {}, 已生成 {} 字, 取消来源: {}",
-                            threadId, requestId, answer.length(),
-                            cancelledByStream.get() ? "流内取消标记" : "订阅被 dispose");
-                    sendJson(emitter, "cancelled", payload);
-                } else {
-                    sendJson(emitter, "done", payload);
-                }
-            } catch (GenerationCancelledException e) {
-                log.info("生成已取消, threadId: {}, requestId: {}, 已生成 {} 字",
-                        threadId, requestId, answer.length());
-                sendJson(emitter, "cancelled", buildPayload(answer.toString(), steps, cardSink.snapshot()));
             } catch (Exception e) {
-                if (cancelled.get()) {
-                    log.info("生成已取消（客户端断开）, requestId: {}, 已生成 {} 字", requestId, answer.length());
-                    sendJson(emitter, "cancelled", buildPayload(answer.toString(), steps, cardSink.snapshot()));
+                failure.set(e);
+            }
+
+            try {
+                Throwable error = failure.get();
+                // 流内取消走异常通道。超时也会触发 CANCEL，但要保留超时错误。
+                boolean cancelled = isCancellation(error) || (error == null && signal.get() == SignalType.CANCEL);
+                if (error != null && !cancelled) {
+                    log.error("生成失败, requestId: {}", requestId, error);
+                    String reason = error.getMessage() == null ? "未知错误" : error.getMessage();
+                    send(emitter, "error", "生成失败: " + reason);
                 } else {
-                    log.error("ReactAgent 调用失败, threadId: {}, requestId: {}", threadId, requestId, e);
-                    send(emitter, "error", "Agent 执行错误: " + e.getMessage());
+                    // 推送时只发增量，结束时按步骤序号合并完整推理。
+                    reasoning.forEach((seq, text) -> steps.get(seq).setText(text.toString()));
+                    TripAnswerVO payload = buildPayload(answer.toString(), new ArrayList<>(steps.values()), cardSink.snapshot());
+                    sendJson(emitter, cancelled ? "cancelled" : "done", payload);
                 }
-            } finally {
+
+                // 停止后也将已有正文和卡片一起保存，重新进入会话时可恢复展示。
                 if (!answer.isEmpty()) {
-                    // 卡片随正文一起落库，重新进入会话时才能恢复"正文 + 游记卡片"的展示
-                    memoryService.appendAssistantMessage(
-                            conversationId, answer.toString(), toJson(cardSink.snapshot()));
+                    memoryService.appendAssistantMessage(conversationId, answer.toString(), toJson(cardSink.snapshot()));
+                    if (userId != null) {
+                        memoryExtractionService.extractAsync(userId, conversationId);
+                    }
                 }
-                // 长期记忆抽取：一轮对话结束后的异步沉淀。
-                // 放在这里而不是模型链路里，是因为抽取要调 LLM（秒级），
-                // 必须与"回答已经生成完"解耦——用户不该因为后台在总结经验而多等一秒。
-                // 触发策略改为"每累计 10 轮才抽一段（最近 10 轮）"，由调度服务内部计数；
-                // 是否确需提取由抽取 Agent（LLM）自行判断，无需提取时不落库。
-                if (memoryUserId != null && !answer.isEmpty()) {
-                    memoryExtractionService.extractAsync(memoryUserId, conversationId);
-                }
+            } catch (Exception e) {
+                log.error("回复收尾失败, requestId: {}", requestId, e);
+            } finally {
+                heartbeat.cancel(false);
                 ConversationContextHolder.clear();
                 generationRegistry.unregister(requestId);
                 cancelService.clearActive(threadId, requestId);
-                heartbeat.cancel(false);
-                try {
-                    emitter.complete();
-                } catch (Exception e) {
-                    // 连接早已断开时 complete 会抛 IllegalStateException，属预期
-                    log.debug("SSE 已关闭，忽略 complete 异常, requestId: {}", requestId);
-                }
+                emitter.complete();
             }
         });
 
