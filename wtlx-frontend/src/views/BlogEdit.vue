@@ -41,7 +41,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import request, { uploadRequest } from '../api/request'
@@ -56,21 +56,8 @@ const fileNames = ref([])
 // content 必须显式初始化：reactive({}) 上的新增属性虽能被 v-model 写入，
 // 但初始为 undefined 时 el-input 会按"未定义"处理自动高度，输入时才跳变
 const params = reactive({ title: '', content: '' })
-const shops = ref([])
-const shopName = ref('')
-const selectedShop = ref({})
 const fileInput = ref(null)
 const submitting = ref(false)
-
-onMounted(() => {
-  queryShops()
-})
-
-function queryShops() {
-  request.get('/shop/of/name?name=' + shopName.value)
-    .then(res => { shops.value = res.data })
-    .catch(err => ElMessage.error(err))
-}
 
 function submitBlog() {
   const title = params.title.trim()
@@ -88,7 +75,6 @@ function submitBlog() {
 
   const data = { title, content }
   data.images = fileList.value.join(',')
-  if (selectedShop.value.id) data.shopId = selectedShop.value.id
   request.post('/blog', data)
     .then(() => {
       ElMessage.success('发布成功')

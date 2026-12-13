@@ -1,36 +1,10 @@
 package com.wtlx.utils;
 
-import cn.hutool.core.util.RandomUtil;
-
 public class RedisConstants {
     public static final String LOGIN_CODE_KEY = "login:code:";
     public static final Long LOGIN_CODE_TTL = 2L;
     public static final String LOGIN_USER_KEY = "login:token:";
     public static final Long LOGIN_USER_TTL = 36000L;
-
-    public static final Long CACHE_NULL_TTL = RandomUtil.randomLong(200, 600);
-
-    public static final Long CACHE_SHOP_TTL = 30L;
-    public static final String CACHE_SHOP_KEY = "cache:shop:";
-    public static final String CACHE_SHOP_TYPE_KEY = "cache:shop:type:";
-
-    public static final String LOCK_SHOP_KEY = "lock:shop:";
-    public static final Long LOCK_SHOP_TTL = 10L;
-
-    public static final String SECKILL_STOCK_KEY = "seckill:stock:";
-
-    /**
-     * 门票秒杀库存key前缀
-     * 格式：stock:scenic:{景点ID}:{游玩日期}
-     */
-    public static final String STOCK_SCENIC_KEY = "stock:scenic:";
-
-    /**
-     * 门票秒杀订单key前缀
-     * 格式：order:scenic:{景点ID}:{游玩日期}
-     * 使用Set集合存储用户ID，实现一人一单
-     */
-    public static final String ORDER_SCENIC_KEY = "order:scenic:";
 
     /**
      * 博客点赞用户集合（Set）- 用于快速判断用户是否点赞
@@ -85,11 +59,4 @@ public class RedisConstants {
     public static final String FEED_BLOG_MEMBER_SEPARATOR = ":";
 
     public static final String FEED_KEY = "feed:";
-    public static final String SHOP_GEO_KEY = "shop:geo:";
-    public static final String USER_SIGN_KEY = "sign:";
-
-    public static final String LOCK_KEY_PREFIX = "lock:";
-
-    public static final String SECKILL_ORDER_KEY = "seckill:order:";
-
 }

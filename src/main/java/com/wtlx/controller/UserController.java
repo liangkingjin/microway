@@ -1,6 +1,5 @@
 package com.wtlx.controller;
 
-
 import cn.hutool.core.bean.BeanUtil;
 import com.wtlx.domain.dto.LoginFormDTO;
 import com.wtlx.domain.dto.Result;
@@ -49,7 +48,7 @@ public class UserController {
 
     /**
      * 登录功能
-     * @param loginForm 登录参数，包含手机号、验证码；或者手机号、密码
+     * @param loginForm 登录参数，包含手机号、验证码
      */
     @PostMapping("/login")
     public Result login(@RequestBody LoginFormDTO loginForm, HttpSession session){
@@ -115,27 +114,6 @@ public class UserController {
         // 返回
         return Result.ok(userDTO);
     }
-
-    /**
-     * 签到
-     * @return
-     */
-    @ApiOperation("签到")
-    @PostMapping("/sign")
-    public Result sign(){
-        return userService.sign();
-    }
-
-    /**
-     * 计算连续签到天数
-     * @return
-     */
-    @ApiOperation("计算连续敲到天数")
-    @GetMapping("/sign/count")
-    public Result signCount(){
-        return userService.signCount();
-    }
-
 
     /**
      * 修改用户信息

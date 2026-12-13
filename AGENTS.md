@@ -9,7 +9,7 @@ This file provides guidance to Codex (claude.ai/code) when working with code in 
 | 目录 | 内容 |
 | --- | --- |
 | 仓库根 | Spring Boot 3.5.10 / Java 21 后端，端口 **9528**。业务 CRUD + 已收口的 TripAgent AI 能力 |
-| `wtlx-frontend/` | Vue 3 + Vite 6 SPA（34 个业务页 + 404），开发端口 5173 |
+| `wtlx-frontend/` | Vue 3 + Vite 6 SPA（20 个业务页 + 404），开发端口 5173 |
 
 代码注释、提交信息、设计文档全部为中文。新增代码请沿用中文注释；实体类保留 `@author 金小梁` 头注释风格。
 
@@ -55,8 +55,8 @@ com.wtlx.controller  com.wtlx.service        com.wtlx.service.impl              
 
 ### 命名规范（2026-11-05 起）
 
-- **后端**：类名 UpperCamelCase 英文语义化；启动类为 `MicrowayApplication`（与 GitHub 仓库 `microway` 对齐，勿再引入 `WeiTu*` 拼音类名）。包名 `com.wtlx` 与 Maven groupId 属历史缩写，全局 276 个类，**不改动**。
-- `IXxxService` 是本项目既有分层约定（与 MyBatis-Plus `IService` 配套），保留；`Tb*` 前缀来自数据库 `tb_*` 表名，且前端 `/tb-hotel-order`、`/tb-blog-comments` 等接口依赖该前缀，**不要为"去前缀"改类名或 URL**——`BlogComments` 与 `TbBlogComments` 是两套实体，去掉前缀会直接撞名。
+- **后端**：类名 UpperCamelCase 英文语义化；启动类为 `MicrowayApplication`（与 GitHub 仓库 `microway` 对齐，勿再引入 `WeiTu*` 拼音类名）。包名 `com.wtlx` 与 Maven groupId 属历史缩写，**不改动**。
+- `IXxxService` 是本项目既有分层约定（与 MyBatis-Plus `IService` 配套），保留；`Tb*` 前缀来自数据库 `tb_*` 表名，且前端 `/tb-hotel-order`、`/tb-blog-comments` 等接口依赖该前缀，**不要为"去前缀"改类名或 URL**。
 - **前端**：视图/组件文件 PascalCase 多单词语义化，文件名 = 路由 `name`，path 为 kebab-case；禁止拼音缩写（`Gonglue*` / `Jingdian*`）与 `Page1` / `Login2` 式编号。完整新旧对照表见 `wtlx-frontend/README.md` 第八节。
 
 ### 统一响应
@@ -70,7 +70,7 @@ com.wtlx.controller  com.wtlx.service        com.wtlx.service.impl              
 
 ### 接口路径
 
-**没有 `/api` 前缀**（`/api` 只是 nginx / vite 反代时加上的，会被 rewrite 掉）。每个 Controller 自己映射 kebab-case 根路径，如 `/user`、`/scenic-spots`、`/shop-type`、`/ai`、`/ai/rag`。子路径习惯：`/of/user`、`/of/type`、`/me`。
+**没有 `/api` 前缀**（`/api` 只是 nginx / vite 反代时加上的，会被 rewrite 掉）。每个 Controller 自己映射 kebab-case 根路径，如 `/user`、`/travel-plans`、`/guides`、`/ai`、`/ai/rag`。子路径习惯：`/of/user`、`/me`。
 
 ### 鉴权
 
@@ -78,7 +78,7 @@ com.wtlx.controller  com.wtlx.service        com.wtlx.service.impl              
 
 - 取当前用户一律 `UserHolder.getUser()`；在排除路径上取会 NPE。
 - 登录返回的 `data` 就是裸 token 字符串。
-- 排除路径（免登录）：`/shop/**`、`/voucher/**`、`/shop-type/**`、`/upload/**`、`/imgs/**`、`/video/**`、`/blog/hot`、`/user/code`、`/user/login`、`/guides/**`、`/scenic-spots/**`、`/doc.html`、`/webjars/**`。注意 `MvcConfig` 里 `"//provinces/**"` 多了一个斜杠，provinces 实际**未**被排除。
+- 排除路径（免登录）：`/upload/**`、`/imgs/**`、`/blog/hot`、`/user/code`、`/user/login`、`/guides/**`、`/doc.html`、`/webjars/**`。注意 `MvcConfig` 里 `"//provinces/**"` 多了一个斜杠，provinces 实际**未**被排除。
 - **`/ai/**` 已于 2026-10-16 移出免登录名单**：AI 对话与 `/ai/memory/**` 全部要求登录，可直接 `UserHolder.getUser()`。
   SSE 特殊点只有一个：浏览器原生 `EventSource` 设不了请求头，故 `RefreshTokenInterceptor` 在 `authorization` 头为空时会再读一次 `?token=` 查询参数——两路拿到的是同一个 token，校验逻辑无差别。前端 `ai.js` 的普通 `fetch`（history / cancel）照常带 header。
 
@@ -88,17 +88,15 @@ com.wtlx.controller  com.wtlx.service        com.wtlx.service.impl              
 | --- | --- | --- |
 | MySQL `wtlx` (localhost:3306) | 全部业务表 + `rag_source_index` | MyBatis-Plus |
 | PostgreSQL `vector_db` (192.168.150.101) | `vector_store` 向量表 + `conversation_message` / `conversation_summary` | **只能**用 `@Resource(name="aiJdbcTemplate")` 或 Spring AI store |
-| Redis | token、缓存、限流、取消信号 | `StringRedisTemplate` / `CacheClient` / Redisson |
+| Redis | token、缓存、取消信号 | `StringRedisTemplate` / Redisson |
 
 AI 的 PG 数据源和 `PgVectorStore` 在 `DataSourceConfig` 里手工装配（`pgVectorStore` 显式绑定 `aiDataSource`）。**任何新加的 PG 相关 bean 都必须绑定 `aiDataSource`**，否则 Spring AI 自动配置会在 MySQL 里建表。
 
 表名有两套并行风格，跟随所在表：老的 `tb_*`（`tb_user`、`tb_blog`、`tb_shop`、`tb_hotel_*`）与新的裸 snake_case（`orders`、`scenic_spots`、`guides`、`rag_source_index`）。没有 Flyway/Liquibase，`src/main/resources/db/` 下是两个手工执行的幂等 `IF NOT EXISTS` DDL。
 
-### 限流与异步
+### 异步任务
 
-- 限流是 `com.wtlx.utils.RateLimiter`（Guava 令牌桶，JVM 内、按业务 id 分桶），目前**只有 `OrdersServiceImpl.seckill()` 一处调用**，按景点 id 限流。`resources/lua/seckill.lua` 是秒杀的库存/一人一单脚本，`resources/unlock.lua` 是分布式锁释放脚本 —— 都**不是**限流。
-- 秒杀：`UserHolder` 取用户 → Guava 限流 → 读 `tb_scenic_seckill` → `seckill.lua` 原子扣减 → 发 `OrderMessage` 到 MQ → 消费者落库。
-- 点赞走反向模式：先写 Redis（Set + ZSet 计数），再由 xxl-job 任务 `syncLikedCountJob` 批量刷库。
+- 点赞先写 Redis（Set + ZSet 计数），再由 xxl-job 任务 `syncLikedCountJob` 批量刷库。
 - 定时任务全是 `@XxlJob`，**cron 配在 xxl-job admin（192.168.150.101:8880）上，不在代码里**。`@EnableScheduling` 开着但没有任何 `@Scheduled`。
 - MQ 命名契约：`<biz>.exchange`（topic）/ `<biz>.queue`（durable）/ `<biz>.<action>` 路由键，常量集中在 `RabbitMQConstants`。三组：`thumbs.up.*`、`order.*`、`rag.doc.*`。**由数据库派生的消息必须在事务提交后发** —— 用 `RagDocIndexProducer.sendAfterCommit()`（`TransactionSynchronization.afterCommit`）。无 DLX、无 publisher confirm、无手动 ack；重试靠 `spring.rabbitmq.listener.simple.retry`（3 次指数退避）。
 

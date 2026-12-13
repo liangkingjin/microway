@@ -31,28 +31,11 @@ import java.util.stream.Collectors;
 @Service
 public class TbHotelOrderServiceImpl extends ServiceImpl<TbHotelOrderMapper, TbHotelOrder> implements ITbHotelOrderService {
 
-
     @Autowired
     private ShopMapper hotelMapper;
 
     @Autowired
     private TbHotelRoomMapper roomMapper;
-    /**
-     * 预定酒店
-     * @param tbHotelOrder
-     * @return
-     */
-    @Override
-    public Result OrderHotelRoom(TbHotelOrder tbHotelOrder) {
-        //判断当前用户是否已经订购了该房间
-        if (query().eq("user_id", UserHolder.getUser().getId()).eq("shop_id", tbHotelOrder.getShopId()).eq("room_id", tbHotelOrder.getRoomId()).count()>0){
-            return Result.fail("您已经预定了该房间");
-        }
-        tbHotelOrder.setUserId(UserHolder.getUser().getId());
-        tbHotelOrder.setStatus(2);
-        save(tbHotelOrder);
-        return Result.ok();
-    }
 
     @Override
     public Result queryUserHotelOrders(Integer page, Integer size) {
@@ -95,6 +78,5 @@ public class TbHotelOrderServiceImpl extends ServiceImpl<TbHotelOrderMapper, TbH
             default: return "未知状态";
         }
     }
-
 
 }

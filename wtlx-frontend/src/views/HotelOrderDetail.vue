@@ -62,7 +62,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import request from '../api/request'
 import { getUrlParam } from '../utils/index'
 
@@ -108,24 +108,6 @@ function getStatusClass(status) {
     4: 'success'
   }
   return map[status] || 'info'
-}
-
-function cancelOrder() {
-  ElMessageBox.confirm('确定要取消该订单吗?', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    request.post(`/tb-hotel-order/cancel/${order.value.id}`)
-      .then(() => {
-        ElMessage.success('订单已取消')
-        getOrderDetail()
-      })
-      .catch(err => {
-        ElMessage.error('取消订单失败')
-        console.error(err)
-      })
-  }).catch(() => {})
 }
 
 function goBack() {

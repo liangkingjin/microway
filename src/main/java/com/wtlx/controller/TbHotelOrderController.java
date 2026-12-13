@@ -1,6 +1,5 @@
 package com.wtlx.controller;
 
-
 import com.wtlx.domain.dto.Result;
 import com.wtlx.domain.entity.TbHotelOrder;
 import com.wtlx.domain.entity.TbHotelRoom;
@@ -31,12 +30,6 @@ public class TbHotelOrderController {
     @Resource
     private ITbHotelRoomService hotelRoomService;
 
-    @PostMapping
-    @ApiOperation("下单")
-    private Result OrderHotelRoom(@RequestBody TbHotelOrder tbHotelOrder){
-        return tbHotelOrderService.OrderHotelRoom(tbHotelOrder);
-    }
-
     @GetMapping("/of/user")
     @ApiOperation("分页查询用户订单")
     public Result queryUserHotelOrders(
@@ -44,7 +37,6 @@ public class TbHotelOrderController {
             @RequestParam(value = "size", defaultValue = "10") Integer size) {
         return tbHotelOrderService.queryUserHotelOrders(page, size);
     }
-
 
     @GetMapping("/detail/{id}")
     @ApiOperation("获取酒店订单详情")

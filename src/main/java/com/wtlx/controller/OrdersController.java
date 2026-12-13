@@ -1,8 +1,6 @@
 package com.wtlx.controller;
 
-
 import com.wtlx.domain.dto.Result;
-import com.wtlx.domain.entity.Orders;
 import com.wtlx.service.IOrdersService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -24,20 +22,6 @@ import jakarta.annotation.Resource;
 public class OrdersController {
     @Resource
     private IOrdersService ordersService;
-
-
-    /**
-     * 秒杀门票
-     * @param orders 订单信息（包含scenicId、visitDate、totalQuantity）
-     * @return
-     */
-    @PostMapping
-    @ApiOperation(value = "秒杀门票")
-    public Result seckill(@RequestBody Orders orders){
-        return ordersService.seckill(orders.getScenicId(), orders.getVisitDate(), orders.getTotalQuantity());
-    }
-
-
 
     // 分页查询用户门票订单
     @GetMapping("/of/user")

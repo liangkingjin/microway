@@ -32,7 +32,7 @@
         </div>
       </div>
 
-      <!-- 核心入口：固定 4 个，不再从 /shop-type/list 拉 10 宫格 -->
+      <!-- 首页快捷入口 -->
       <div class="quick-entries">
         <div class="quick-entry" v-for="entry in QUICK_ENTRIES" :key="entry.path" @click="router.push(entry.path)">
           <div class="quick-entry__icon"><img :src="entry.icon" :alt="entry.label"></div>
@@ -45,7 +45,7 @@
           <i class="section-icon"></i>
           <span>为你推荐</span>
         </div>
-        <div class="section-more" @click="toMore('blog')">
+        <div class="section-more" @click="router.push('/blogs')">
           查看更多
           <el-icon><ArrowRight /></el-icon>
         </div>
@@ -129,7 +129,6 @@ onMounted(() => {
   window.addEventListener('scroll', onWindowScroll)
 })
 
-const types = ref([])
 const blogs = ref([])
 // 首条热门游记作为「今日精选」大图，其余进入双列信息流，避免重复展示
 const featuredBlog = computed(() => blogs.value[0] || null)
@@ -155,14 +154,6 @@ function switchTab(tab) {
 
 function toBlogDetail(b) {
   router.push('/blog-detail?id=' + b.id)
-}
-
-function toMore(type) {
-  if (type === 'top') {
-    router.push('/popular-destinations')
-  } else if (type === 'blog') {
-    router.push('/blogs')
-  }
 }
 
 function loadBlogsCursor() {
@@ -452,18 +443,6 @@ onBeforeUnmount(() => {
 .top-list-container .card-image {
   height: 150px;
 }
-.top-list-container .top-tag {
-  top: 10px;
-  left: 10px;
-  padding: 5px 10px;
-}
-.top-list-container .top-number {
-  font-size: 18px;
-}
-.top-list-container .location-name {
-  font-size: 18px;
-  bottom: 20px;
-}
 .recommendation-card {
   margin: 15px;
   border-radius: 12px;
@@ -472,34 +451,11 @@ onBeforeUnmount(() => {
   position: relative;
   box-shadow: 0 2px 10px rgba(0,0,0,0.05);
 }
-.top-tag {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  background: #ffffff;
-  padding: 8px 16px;
-  border-radius: 8px;
-  z-index: 1;
-}
-.top-number {
-  font-size: 24px;
-  font-weight: bold;
-  color: #88f3ff;
-}
 .card-image {
   width: 100%;
   height: 200px;
   object-fit: cover;
   display: block;
-}
-.location-name {
-  font-size: 24px;
-  font-weight: bold;
-  color: #fff;
-  position: absolute;
-  bottom: 60px;
-  left: 20px;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
 }
 .blog-info {
   padding: 10px;

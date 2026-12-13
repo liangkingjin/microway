@@ -35,16 +35,7 @@ const isReachBottom = ref(false)
 const blogs = ref([])
 const current = ref(1)
 
-onMounted(() => {
-  queryTypes()
-  queryHotBlogsScroll()
-})
-
-function queryTypes() {
-  request.get('/shop-type/list')
-    .then(() => {})
-    .catch(err => ElMessage.error(err))
-}
+onMounted(queryHotBlogsScroll)
 
 function queryHotBlogsScroll() {
   request.get('/blog/hot?current=' + current.value)

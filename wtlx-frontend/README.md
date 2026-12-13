@@ -49,63 +49,46 @@ wtlx-frontend/
     │   ├── main.css            # 全局基础样式（原 css/main.css：foot 导航、el-tabs 等）
     │   └── header.css          # 公共头部样式（原 css/header.css）
     ├── utils/index.js          # getUrlParam（hash 路由 query 适配）/ formatPrice（原 common.js util）
-    └── views/                  # 34 个业务视图 + NotFound（PascalCase 语义化命名，见「八、命名规范」）
-        ├── HomeFeed.vue / PopularDestinations.vue / DestinationDetail.vue
-        ├── BlogFeed.vue / BlogDetail.vue / BlogEdit.vue
-        ├── GuideList.vue / GuideDetail.vue / CheckInBoard.vue
-        ├── CherryBlossomGuide.vue / HainanIslandGuide.vue / PhotoSpotsGuide.vue / SpringOutingGuide.vue
-        ├── TripItinerary.vue / TravelPlanList.vue / TravelPlanDetail.vue
-        ├── MapNavigation.vue / LocalTour.vue / GroupTour.vue / ScenicDetail.vue
-        ├── ShopList.vue / ShopDetail.vue / HotelRoomDetail.vue / HotelOrderDetail.vue / TicketOrderDetail.vue
-        ├── Login.vue / PasswordLogin.vue / Profile.vue / ProfileEdit.vue / UserProfile.vue / PublishSelect.vue
+    └── views/                  # 20 个业务视图 + NotFound（PascalCase 语义化命名，见「八、命名规范」）
+        ├── HomeFeed.vue / BlogFeed.vue / BlogDetail.vue / BlogEdit.vue
+        ├── GuideList.vue / GuideDetail.vue / SpotDetail.vue
+        ├── TravelPlanList.vue / TravelPlanDetail.vue / MapNavigation.vue
+        ├── HotelOrderDetail.vue / TicketOrderDetail.vue
+        ├── Login.vue / Profile.vue / ProfileEdit.vue / UserProfile.vue / PublishSelect.vue
         ├── AiAssistant.vue / PrivacyPolicy.vue / UserAgreement.vue
         └── NotFound.vue        # 404 兜底
 ```
 
 ---
 
-## 三、路由表（hash 模式，34 个业务页 + 404 兜底）
+## 三、路由表（hash 模式，20 个业务页 + 404 兜底）
 
 | 原多页文件 | 路由 path | 视图文件 | 鉴权 |
 | --- | --- | --- | --- |
 | index.html | `/home`（`/` 重定向） | HomeFeed.vue | ✅ |
 | login.html | `/login` | Login.vue | ❌（登录页） |
-| login2.html | `/password-login` | PasswordLogin.vue | ❌（密码登录） |
 | AI.html | `/ai-assistant` | AiAssistant.vue | ✅ |
-| jingdian.html | `/check-in` | CheckInBoard.vue | ✅ |
 | map.html | `/map-navigation` | MapNavigation.vue | ✅ |
-| scenic-detail.html | `/scenic-detail` | ScenicDetail.vue | ✅ |
-| travel-plan.html | `/trip-itinerary` | TripItinerary.vue | ✅ |
-| 当地游.html | `/local-tour` | LocalTour.vue | ✅ |
-| 组团游.html | `/group-tour` | GroupTour.vue | ✅ |
 | zhaogonglue.html | `/guides` | GuideList.vue | ✅ |
 | gonglue-detail.html | `/guide-detail` | GuideDetail.vue | ✅ |
-| hotel-room-detail.html | `/hotel-room-detail` | HotelRoomDetail.vue | ✅ |
 | hotel-order-detail.html | `/hotel-order-detail` | HotelOrderDetail.vue | ✅ |
 | ticket-order-detail.html | `/ticket-order-detail` | TicketOrderDetail.vue | ✅ |
-| shop-detail.html | `/shop-detail` | ShopDetail.vue | ✅ |
-| shop-list.html | `/shop-list` | ShopList.vue | ✅ |
 | publish-select.html | `/publish-select` | PublishSelect.vue | ✅ |
 | blog-detail.html | `/blog-detail` | BlogDetail.vue | ✅ |
 | blog-edit.html | `/blog-edit` | BlogEdit.vue | ✅ |
 | info.html | `/profile` | Profile.vue | ✅ |
 | info-edit.html | `/profile-edit` | ProfileEdit.vue | ✅ |
 | other-info.html | `/user-profile` | UserProfile.vue | ✅ |
-| TOP.html | `/popular-destinations` | PopularDestinations.vue | ✅ |
-| TOP-detail.html | `/destination-detail` | DestinationDetail.vue | ✅ |
 | watch.html | `/blogs` | BlogFeed.vue | ✅ |
 | 旅游清单.html | `/travel-plan-list` | TravelPlanList.vue | ✅ |
 | 清单详情.html | `/travel-plan-detail` | TravelPlanDetail.vue | ✅ |
-| page1.html | `/cherry-blossom-guide` | CherryBlossomGuide.vue | ✅ |
-| page2.html | `/hainan-island-guide` | HainanIslandGuide.vue | ✅ |
-| page3.html | `/photo-spots-guide` | PhotoSpotsGuide.vue | ✅ |
-| page4.html | `/spring-outing-guide` | SpringOutingGuide.vue | ✅ |
 | privacy-policy.html | `/privacy-policy` | PrivacyPolicy.vue | ❌（协议页） |
 | user-agreement.html | `/user-agreement` | UserAgreement.vue | ❌（协议页） |
+| — | `/spot-detail` | SpotDetail.vue | ✅ |
 | — | `/:pathMatch(.*)*` | NotFound.vue | 404 兜底 |
 
-> 原页面间互跳（如首页 → `/组团游.html`）已全部转为 `router.push('/group-tour')`，query 原样保留（如 `/destination-detail?id=1`）。
-> 命名规范化前的旧路径（`/gonglue-detail`、`/zhaogonglue`、`/jingdian`、`/page1` 等）在 `src/router/index.js` 末尾保留一次性重定向，书签与分享链接不会失效。
+> 已下线页面的旧地址由 `src/router/index.js` 重定向到现有页面，保留查询参数和 hash。
+
 
 ---
 
@@ -118,7 +101,7 @@ wtlx-frontend/
 | `api/request.js` | 业务后端统一请求 | baseURL `/api`、timeout 2000、request 带 `authorization: token`、response 校验 `success`（false 则 reject errorMsg）、401 延时跳登录 |
 | `api/ai.js` | AI 后端（9999）独立封装 | 裸响应无 success 包装，必须 fetch/EventSource，防误判 |
 | `stores/auth.js` | 登录态（token） | 与 `sessionStorage` 同步 |
-| `utils/index.js` | `getUrlParam` / `formatPrice` | 原 common.js util；getUrlParam 已适配 hash 路由 query |
+| `utils/index.js` | `getUrlParam` | 原 common.js util；getUrlParam 已适配 hash 路由 query |
 | `styles/main.css` + `header.css` | 全局基础样式 | 原 css 直迁；**页面专属样式全部收进 SFC `<style scoped>`**（SPA 防串扰），Element Plus 内部类用 `:deep()` 覆盖 |
 
 ## 五、关键技术适配（Vue2 → Vue3）
@@ -194,22 +177,13 @@ server {
 | --- | --- | --- | --- |
 | `Index.vue` | `HomeFeed.vue` | `/index` | `/home` |
 | `AI.vue` | `AiAssistant.vue` | `/ai` | `/ai-assistant` |
-| `Login2.vue` | `PasswordLogin.vue` | `/login2` | `/password-login` |
 | `Info.vue` | `Profile.vue` | `/info` | `/profile` |
 | `InfoEdit.vue` | `ProfileEdit.vue` | `/info-edit` | `/profile-edit` |
 | `OtherInfo.vue` | `UserProfile.vue` | `/other-info` | `/user-profile` |
 | `ZhaoGonglue.vue` | `GuideList.vue` | `/zhaogonglue` | `/guides` |
 | `GonglueDetail.vue` | `GuideDetail.vue` | `/gonglue-detail` | `/guide-detail` |
-| `Jingdian.vue` | `CheckInBoard.vue` | `/jingdian` | `/check-in` |
 | `Map.vue` | `MapNavigation.vue` | `/map` | `/map-navigation` |
-| `Page1.vue` | `CherryBlossomGuide.vue` | `/page1` | `/cherry-blossom-guide` |
-| `Page2.vue` | `HainanIslandGuide.vue` | `/page2` | `/hainan-island-guide` |
-| `Page3.vue` | `PhotoSpotsGuide.vue` | `/page3` | `/photo-spots-guide` |
-| `Page4.vue` | `SpringOutingGuide.vue` | `/page4` | `/spring-outing-guide` |
-| `Top.vue` | `PopularDestinations.vue` | `/top` | `/popular-destinations` |
-| `TopDetail.vue` | `DestinationDetail.vue` | `/top-detail` | `/destination-detail` |
 | `Watch.vue` | `BlogFeed.vue` | `/watch` | `/blogs` |
-| `TravelPlan.vue` | `TripItinerary.vue` | `/travel-plan` | `/trip-itinerary` |
 | `TravelList.vue` | `TravelPlanList.vue` | `/travel-list` | `/travel-plan-list` |
 | `ListDetail.vue` | `TravelPlanDetail.vue` | `/list-detail` | `/travel-plan-detail` |
 

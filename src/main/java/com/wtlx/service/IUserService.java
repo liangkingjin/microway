@@ -9,7 +9,6 @@ import com.wtlx.domain.entity.User;
 
 import jakarta.servlet.http.HttpSession;
 
-
 public interface IUserService extends IService<User> {
 
     /**
@@ -27,18 +26,6 @@ public interface IUserService extends IService<User> {
      * @return
      */
     Result login(LoginFormDTO loginForm, HttpSession session);
-
-    /**
-     * 签到
-     * @return
-     */
-    Result sign();
-
-    /**
-     * 计算连续签到天数
-     * @return
-     */
-    Result signCount();
 
     Result updateUserInfo(UserUpdateDTO userUpdateDTO);
 

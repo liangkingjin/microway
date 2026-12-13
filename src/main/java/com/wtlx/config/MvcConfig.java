@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.servlet.config.annotation.*;
 
-
 @Configuration
 @Slf4j
 public class MvcConfig implements WebMvcConfigurer {
@@ -23,17 +22,13 @@ public class MvcConfig implements WebMvcConfigurer {
         // 登录拦截器
         registry.addInterceptor(new LoginInterceptor())
                 .excludePathPatterns(
-                        "/shop/**",
-                        "/voucher/**",
-                        "/shop-type/**",
                         "/upload/**",
                         "/imgs/**",
                         "/blog/hot",
                         "/user/code",
                         "/user/login",
                         "//provinces/**",
-                        "/guides/**",
-                        "/scenic-spots/**"
+                        "/guides/**"
                 ).excludePathPatterns("/doc.html").excludePathPatterns("/webjars/**").order(1);
         //token刷新的拦截器
         registry.addInterceptor(new RefreshTokenInterceptor(stringRedisTemplate)).addPathPatterns("/**").order(0);

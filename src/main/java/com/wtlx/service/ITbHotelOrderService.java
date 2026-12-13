@@ -14,13 +14,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface ITbHotelOrderService extends IService<TbHotelOrder> {
 
-    /**
-     * 预定酒店
-     * @param tbHotelOrder
-     * @return
-     */
-    Result OrderHotelRoom(TbHotelOrder tbHotelOrder);
-
-
     Result queryUserHotelOrders(Integer page, Integer size);
 }
