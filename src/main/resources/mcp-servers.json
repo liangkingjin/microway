@@ -5,10 +5,7 @@
       "args": [
         "-y",
         "@baidumap/mcp-server-baidu-map"
-      ],
-      "env": {
-        "BAIDU_MAP_API_KEY": "REDACTED"
-      }
+      ]
     },
     "yu-image-search-mcp-server": {
       "command": "java",

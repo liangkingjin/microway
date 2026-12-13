@@ -128,12 +128,15 @@ wtlx/
 ### 后端启动
 ```bash
 # 1. 配置数据库连接：编辑 src/main/resources/application.yaml
-# 2. 配置大模型 Key（环境变量）
+# 2. 配置大模型和百度地图 MCP 的环境变量
 export DASHSCOPE_API_KEY=sk-xxxx
+export BAIDU_MAP_API_KEY='<你的百度地图 AK>'
 
 # 3. 启动（默认端口 9528）
 mvn spring-boot:run
 ```
+
+使用 PowerShell 启动时，在同一个终端先设置 `$env:BAIDU_MAP_API_KEY = '<你的百度地图 AK>'`。使用 IDE 启动时，在后端运行配置的环境变量中设置 `BAIDU_MAP_API_KEY`。
 
 ### 前端启动
 ```bash
